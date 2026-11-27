@@ -26,6 +26,9 @@ In addition, any contribution to the DSL validation functionality (for example, 
 ```
 This command runs a series of NEGATIVE tests that ensure changes to the JSON schema or validation process correctly produce failures when the input is malformed in specific, common ways.
 
+### Documentation
+The documentation site is built with MkDocs from `docs/` and `mkdocs.yml`. To preview it and run the check made on every pull request, see [docs/about/contributing.md](docs/about/contributing.md).
+
 ## Release process (managed by the Tricentis NeoLoad team)
 
 ### Auto-generating the changelog

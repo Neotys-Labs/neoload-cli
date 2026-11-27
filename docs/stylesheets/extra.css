@@ -1,0 +1,93 @@
+/* Look of the official NeoLoad documentation (docs.tricentis.com/neoload-2026.3),
+   values read from its computed styles on 2026-11-26. */
+:root {
+  --nl-blue: #1c4d93;        /* links, product name, active items */
+  --nl-navy: #1b365d;        /* headings */
+  --nl-text: #2b2b2b;        /* body text */
+  --nl-active-bg: rgba(28, 77, 147, 0.1);
+  --nl-panel-border: rgba(0, 0, 0, 0.06);
+  --nl-panel-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #ffffff;
+  --md-primary-fg-color--light: #ffffff;
+  --md-primary-fg-color--dark: #ffffff;
+  --md-primary-bg-color: var(--nl-blue);
+  --md-primary-bg-color--light: var(--nl-blue);
+  --md-accent-fg-color: var(--nl-blue);
+  --md-typeset-a-color: var(--nl-blue);
+  --md-default-fg-color: var(--nl-text);
+  --md-typeset-color: var(--nl-text);
+  --md-default-bg-color: #f7f9fb;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #12233d;
+  --md-primary-bg-color: #ffffff;
+  --md-accent-fg-color: #8fb3ea;
+  --md-typeset-a-color: #8fb3ea;
+}
+
+/* Header: white bar with a thin separator, product name in blue */
+[data-md-color-scheme="default"] .md-header {
+  box-shadow: 0 1px 0 var(--nl-panel-border);
+}
+.md-header__title { font-weight: 600; font-size: 1.15rem; }
+.md-header__button.md-logo img { height: 1.6rem; }
+[data-md-color-scheme="default"] .md-search__form {
+  background: #ffffff;
+  border: 1px solid #d5d8da;
+  border-radius: 6px;
+}
+[data-md-color-scheme="default"] .md-search__input,
+[data-md-color-scheme="default"] .md-search__input::placeholder,
+[data-md-color-scheme="default"] .md-search__icon { color: #5f5f5f; }
+
+/* Headings in navy, like the official site */
+[data-md-color-scheme="default"] .md-typeset h1,
+[data-md-color-scheme="default"] .md-typeset h2,
+[data-md-color-scheme="default"] .md-typeset h3 { color: var(--nl-navy); }
+.md-typeset h1 { font-weight: 700; }
+.md-typeset h2 { font-weight: 600; }
+
+/* Links underlined */
+.md-typeset a { text-decoration: underline; text-underline-offset: 2px; }
+.md-typeset .grid.cards a, .md-typeset .headerlink, .md-typeset .tabbed-labels a, .md-typeset .tabbed-labels label { text-decoration: none; }
+
+/* Navigation, content and table of contents as white rounded panels */
+@media screen and (min-width: 76.25em) {
+  [data-md-color-scheme="default"] .md-sidebar--primary .md-sidebar__scrollwrap,
+  [data-md-color-scheme="default"] .md-sidebar--secondary .md-sidebar__scrollwrap {
+    background: #ffffff;
+    border: 1px solid var(--nl-panel-border);
+    border-radius: 12px;
+    box-shadow: var(--nl-panel-shadow);
+    padding: 0.4rem 0;
+  }
+}
+[data-md-color-scheme="default"] .md-content__inner {
+  background: #ffffff;
+  border: 1px solid var(--nl-panel-border);
+  border-radius: 12px;
+  box-shadow: var(--nl-panel-shadow);
+  padding: 1.2rem 1.6rem 1.6rem;
+  margin-top: 1.2rem;
+}
+.md-content__inner::before { display: none; }
+
+/* Active item: light blue background and a blue bar on the left */
+.md-nav__link--active,
+.md-nav--secondary .md-nav__link--active {
+  color: var(--nl-blue);
+  font-weight: 600;
+}
+.md-sidebar--primary .md-nav__link--active {
+  background: var(--nl-active-bg);
+  border-left: 3px solid var(--nl-blue);
+  border-radius: 4px;
+  padding-left: 0.4rem;
+}
+
+/* Keep option names on one line in the generated tables */
+.md-typeset table:not([class]) td:first-child code { white-space: nowrap; }

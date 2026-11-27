@@ -1,0 +1,4 @@
+# Documentation site (MkDocs). MkDocs 2.0 removes the plugin system: stay on 1.x.
+mkdocs>=1.6,<2
+mkdocs-material>=9.7,<10
+mkdocs-click>=0.9,<1
