@@ -10,9 +10,9 @@ from neoload_cli_lib import running_tools, tools, rest_crud, user_data, hooks
 
 @click.command()
 @click.argument("name_or_id", type=str, required=False)
-@click.option("--scenario", help="select scenario")
-@click.option("--name", help="name of test results")
-@click.option("--description", help="description of test results")
+@click.option("--scenario", help="Scenario to run. It is also saved on the test settings")
+@click.option("--name", help="Name of the test result; ${runID} is replaced by the run number")
+@click.option("--description", help="Description of the test result")
 @click.option("--as-code", 'as_code', help="Comma-separated as-code files to use for the test.")
 @click.option("--web-vu", 'web_vu', help="The number of Web Virtual Users to be reserved for the test.")
 @click.option("--sap-vu", 'sap_vu', help="The number of SAP Virtual Users to be reserved for the test.")
@@ -30,7 +30,7 @@ from neoload_cli_lib import running_tools, tools, rest_crud, user_data, hooks
 
 def cli(name_or_id, scenario, detached, name, description, as_code, web_vu, sap_vu, citrix_vu, return_0, external_url,
         external_url_label, lock, reservation_id, reservation_duration):
-    """run a test"""
+    """Run a test on NeoLoad Web, wait for its end and exit with its verdict."""
     rest_crud.set_current_command()
     if not name_or_id or name_or_id == "cur":
         name_or_id = user_data.get_meta(test_settings.meta_key)

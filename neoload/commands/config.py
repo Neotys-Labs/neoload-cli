@@ -9,7 +9,7 @@ from neoload_cli_lib import config_global, rest_crud
 @click.argument('command', type=click.Choice(['ls', 'set'], case_sensitive=False), required=True)
 @click.argument('key_value', nargs=-1, required=False)
 def cli(command, key_value):
-    """View and set the user-defined properties. This properties is kept after logout. The format of KEY_VALUE: key1=value1 key2=value2. The empty value remove the key"""
+    """View and set the user properties of the CLI, kept after logout. The format of KEY_VALUE is key1=value1 key2=value2; an empty value removes the key."""
     rest_crud.set_current_command()
     if command == 'set':
         for element in key_value:

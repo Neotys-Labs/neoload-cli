@@ -4,10 +4,10 @@ from neoload_cli_lib import rest_crud, tools
 
 @click.command()
 @click.argument("name_or_id", type=str, required=False)
-@click.option("--human", "-h", is_flag=True, help="display resources for human")
-@click.option("--static/--dynamic", "static_dynamic", default=None, help="filter for dynamic or static zones")
+@click.option("--human", "-h", is_flag=True, help="Print a readable view instead of JSON")
+@click.option("--static/--dynamic", "static_dynamic", default=None, help="Show only static or only dynamic zones")
 def cli(name_or_id, static_dynamic, human):
-    """read of NeoLoad Web zones"""
+    """List the NeoLoad Web zones with their controllers and load generators."""
     rest_crud.set_current_command()
     resp = get_zones()
     resp = [elem for elem in resp if filter_result(elem, name_or_id, static_dynamic)]

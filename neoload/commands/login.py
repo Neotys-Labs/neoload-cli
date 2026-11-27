@@ -6,7 +6,7 @@ from neoload_cli_lib import user_data, tools, rest_crud
 
 
 @click.command()
-@click.option('--url', default="https://neoload-api.saas.neotys.com/", help="The URL of api ", metavar='URL')
+@click.option('--url', default="https://neoload-api.saas.neotys.com/", help="URL of the NeoLoad Web API. Default: the SaaS API", metavar='URL')
 @click.option('--no-write', is_flag=True, help="don't save login on application data")
 @click.option('-l', '--local-conf', is_flag=True, help="save the application data on the current directory")
 @click.option('--ssl-cert', default="", help="Path to SSL certificate or write False to disable certificate checking")
