@@ -13,3 +13,6 @@ dist/
 neoload/version.py
 venv/
 .venv/
+
+# Documentation site (mkdocs build)
+site/
