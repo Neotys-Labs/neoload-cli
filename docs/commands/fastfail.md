@@ -34,6 +34,6 @@ neoload wait cur
 
 - Checks the SLAs every 15 seconds while the test runs. A per-interval SLA counts as a failure when its failed percentage reaches `--max-failure` (default `0`: the first failure counts).
 - On failure, stops the test (`--stop`), immediately (`--force`), or runs `--stop-command` instead.
-- `--stop` and `--force` are flags whose default is already true: today they cannot be turned off (LOAD-42034).
+- `--stop` and `--force` are flags whose default is already true: they cannot be turned off. `fastfail` always terminates the test immediately; `--stop-command` is the only way to do something else.
 
 Guide in the NeoLoad Web documentation: [Automate as-code checks in your pipeline](https://docs.tricentis.com/neoload-web-2026.3/en-us/content/as_code/automate_as_code_ci.htm).

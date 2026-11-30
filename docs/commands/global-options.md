@@ -33,7 +33,7 @@ The exit code of a chain is the exit code of its **last** command: do not chain 
 
 ## Current context
 
-The CLI remembers the last test, result and workspace you used, in its [configuration file](../reference/configuration.md#files). Commands that take a name or an ID accept `cur` for the current one, or nothing at all.
+The CLI remembers the last test, result and workspace you used, in its [configuration file](../reference/files-and-logs.md#data-folder). Commands that take a name or an ID accept `cur` for the current one, or nothing at all.
 
 | Remembered | Set by | Used by |
 |---|---|---|

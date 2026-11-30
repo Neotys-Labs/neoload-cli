@@ -67,6 +67,7 @@ nav:
   - Quick start: quick-start.md
   - Guides: guides.md
   - Commands:
+      - Overview: commands/index.md
       - Connect:
           - neoload login: commands/login.md
           - neoload logout: commands/logout.md
@@ -109,6 +110,7 @@ nav:
   - Reference:
       - Exit codes: reference/exit-codes.md
       - Configuration and environment: reference/configuration.md
+      - Files and logs: reference/files-and-logs.md
   - About:
       - Troubleshooting: about/troubleshooting.md
       - Contributing: about/contributing.md

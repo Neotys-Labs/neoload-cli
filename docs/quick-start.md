@@ -57,7 +57,7 @@ scenarios:
 - A **transaction** groups what a user would name ("Home"); a **web_page** holds the document and the resources loaded with it.
 - The **content assertion** fails the request when `Example Domain` is missing: a 200 alone would stay green on an empty or error page.
 - The **think time** (random, 2 to 5 s) is an assumption: replace it with real user timings when you have them.
-- Names accept letters, digits and `_` only: `my-first-test` is rejected by the schema.
+- The project `name` accepts only letters, digits, `$` and `_`: `my-first-test` is rejected by the schema. Other names (user paths, transactions, pages) are freer.
 
 Every element and field is described in the [as-code DSL reference](dsl/index.md); the format itself in [As-code YAML format](https://docs.tricentis.com/neoload-web-2026.3/en-us/content/as_code/write_as_code_yaml.htm).
 
@@ -69,6 +69,8 @@ Every element and field is described in the [as-code DSL reference](dsl/index.md
 ```bash
 neoload checkvu default.yaml
 ```
+
+Output (abridged):
 
 ```text
 Yaml file is valid.
@@ -88,7 +90,7 @@ CheckVU wall time: 3654 ms
 
 The first run downloads the CheckVU engine (about 220 MB) and caches it. Think times are not played unless you add `--play-think-time`. Add `--output <dir>` to keep `checkvu-result.json` and the request/response dump.
 
-When a check fails, the request is marked `FAILED` with the reason and the command exits with `1`:
+When a check fails, the request is marked `FAILED` with the reason and the command exits with `1` (abridged):
 
 ```text
 CheckVU result: FAILED (blocking errors: 1)

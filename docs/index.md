@@ -30,7 +30,7 @@ neoload run
 
     Install the CLI, write a first as-code test, check it, run it, add it to a pipeline: the guides of the NeoLoad Web documentation.
 
-- **[Commands](commands/run.md)**
+- **[Commands](commands/index.md)**
 
     Every command of the CLI: options generated from the code, exit codes, examples and behaviours.
 
@@ -44,7 +44,11 @@ neoload run
 
 - **[Configuration and environment](reference/configuration.md)**
 
-    Files, user properties, interactive mode, environment variables.
+    User properties, interactive mode, environment variables.
+
+- **[Files and logs](reference/files-and-logs.md)**
+
+    Where the CLI keeps its data, what each command writes, where to look when something fails.
 
 - **[Troubleshooting](about/troubleshooting.md)**
 
