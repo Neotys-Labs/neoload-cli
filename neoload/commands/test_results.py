@@ -30,9 +30,9 @@ def load_from_file(file):
                 type=click.Choice(['ls', 'summary', 'junitsla', 'put', 'patch', 'delete', 'use'], case_sensitive=False),
                 required=False)
 @click.argument("name", type=str, required=False)
-@click.option('--rename', help="")
-@click.option('--description', help="")
-@click.option('--quality-status', 'quality_status', type=click.Choice(['PASSED', 'FAILED']), help="")
+@click.option('--rename', help="New name of the test result")
+@click.option('--description', help="Description of the test result")
+@click.option('--quality-status', 'quality_status', type=click.Choice(['PASSED', 'FAILED']), help="Quality status of the test result")
 @click.option('--junit-file', 'junit_file', default="junit-sla.xml", help="Output the junit sla report to this path")
 @click.option('--file', type=click.File('r'), help="Json file with the data to be sent to the API.")
 @click.option('--filter',

@@ -8,7 +8,7 @@ from commands import test_results
 @click.command()
 @click.argument('name', type=str)
 def cli(name):
-    """get logs url of a test result managed by NeoLoad Web"""
+    """Print the logs of a test result managed by NeoLoad Web."""
     workspace = rest_crud.get_workspace()
     if workspace is None:
         print("You have not defined a workspace please use: neoload workspaces use 'your workspace'")

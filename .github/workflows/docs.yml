@@ -11,6 +11,8 @@ on:
       - 'docs/**'
       - 'mkdocs.yml'
       - 'requirements-docs.txt'
+      - 'scripts/docs/**'
+      - 'neoload/commands/**'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
 
@@ -29,8 +31,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install MkDocs
-        run: pip install -r requirements-docs.txt
+      - name: Install MkDocs and the CLI of this branch
+        run: |
+          pip install -r requirements-docs.txt
+          pip install -e .
 
       - name: Build the site (fails on broken links and anchors)
         run: mkdocs build --strict
+        env:
+          # the command reference reads the Click definitions through this module
+          PYTHONPATH: scripts/docs

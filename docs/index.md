@@ -21,6 +21,18 @@ neoload run
 
     Install the CLI, write a first as-code test, check it, run it, add it to a pipeline: the guides of the NeoLoad Web documentation.
 
+- **[Commands](commands/run.md)**
+
+    Every command of the CLI: options generated from the code, exit codes, examples and behaviours.
+
+- **[Exit codes](reference/exit-codes.md)**
+
+    What each command returns, and how to fail a pipeline on SLAs.
+
+- **[Configuration and environment](reference/configuration.md)**
+
+    Files, user properties, interactive mode, environment variables.
+
 - **[Troubleshooting](about/troubleshooting.md)**
 
     Debug logs, encoding on Windows, SSL errors.

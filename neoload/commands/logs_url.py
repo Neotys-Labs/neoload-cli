@@ -11,7 +11,7 @@ meta_key = 'result id'
 @click.command()
 @click.argument('name', type=str)
 def cli(name):
-    """get logs url of a test result managed by NeoLoad Web"""
+    """Print the NeoLoad Web URL of a test result."""
 
     print(get_url(name))
 
