@@ -158,7 +158,7 @@ class Renderer:
             k = "%s.%s" % (key, name)
             self.keys.add(k)
             r = self.s.resolve(prop)
-            typ = self.s.type_of(prop)
+            typ = self.s.type_of(prop) or "any"  # no type in the schema: any value is accepted
             default = "`%s`" % json.dumps(r["default"]) if "default" in r else ""
             desc = clean(prop.get("description") if isinstance(prop, dict) and prop.get("description") else r.get("description"))
             if not desc:

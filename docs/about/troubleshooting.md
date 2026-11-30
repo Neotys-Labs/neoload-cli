@@ -1,5 +1,9 @@
 # Troubleshooting
 
+## Where to look when something fails
+
+See [Files and logs › When something fails](../reference/files-and-logs.md#when-something-fails).
+
 ## Set the debug log level
 
 Use `neoload --debug ...` to show verbose logs from the CLI, including the NeoLoad Web API calls.

@@ -70,9 +70,10 @@ def main():
         os.makedirs(folder, exist_ok=True)
         with open(os.path.join(folder, "default.yaml"), "w", encoding="utf-8") as f:
             f.write(text)
-        steps = [("validate", ["neoload", "validate", "default.yaml"])]
+        cli = [sys.executable, "-m", "neoload"]  # the CLI installed with this Python
+        steps = [("validate", cli + ["validate", "default.yaml"])]
         if checkvu:
-            steps.append(("checkvu", ["neoload", "checkvu", "--output", "checkvu-output", "default.yaml"]))
+            steps.append(("checkvu", cli + ["checkvu", "--output", "checkvu-output", "default.yaml"]))
         for name, args in steps:
             code, output = run(args, folder)
             status = "OK" if code == 0 else "FAILED (exit %d)" % code

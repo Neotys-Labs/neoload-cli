@@ -31,6 +31,7 @@ neoload validate -s ./as-code.schema.json default.yaml
 ## Details
 
 - Without `-s`, the schema matching the `schemaVersion` of the file is downloaded from neoload-models (`v3.0` when `schemaVersion` is absent).
-- A valid file can still fail at run time: [`checkvu`](checkvu.md) replays it. Names, for example, accept only letters, digits and `_`.
+- A valid file can still fail at run time, for example when the application answers differently from what the assertions expect: [`checkvu`](checkvu.md) replays it.
+- `NLCLI_FORCE_SCHEMA` overrides the schema, `-s` included (see [Configuration and environment](../reference/configuration.md#environment-variables)).
 
 Guides in the NeoLoad Web documentation: [As-code YAML format](https://docs.tricentis.com/neoload-web-2026.3/en-us/content/as_code/write_as_code_yaml.htm), [Check your first user path](https://docs.tricentis.com/neoload-web-2026.3/en-us/content/as_code/check_your_first_user_path.htm).

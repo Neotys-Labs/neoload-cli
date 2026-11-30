@@ -15,7 +15,7 @@ Start a controller and load generators on the local Docker to run a test.
     :depth: 2
 
 !!! warning "Experimental, not supported"
-    The help of the command says it: your own Docker configuration is out of scope for NeoLoad support.
+    Your own Docker configuration is out of scope for NeoLoad support.
 
 ## Examples
 
@@ -41,7 +41,7 @@ neoload docker down
 neoload docker install
 neoload login "$NEOLOAD_TOKEN" \
         test-settings --lgs 2 --scenario sanityScenario create NewTest1 \
-        project --path tests/neoload_projects/example_1 upload \
+        project --path . upload \
         run
 ```
 

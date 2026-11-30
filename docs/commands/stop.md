@@ -24,7 +24,7 @@ neoload stop --force cur
 
 ## Details
 
-- Default: graceful stop (the stop policy of the scenario applies). `--force` terminates the test immediately.
+- Default: graceful stop, the virtual users follow the stop policy of their population. `--force` terminates the test immediately.
 - On a terminal, the CLI asks for confirmation; `--batch` or a non-interactive session (CI) skips the question.
 - The result then ends with the termination reason `MANUAL`: [`wait`](wait.md) and [`run`](run.md) exit with `2`.
 
