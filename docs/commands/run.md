@@ -3,7 +3,7 @@
 Start a test on NeoLoad Web, follow it until it ends, and exit with the SLA verdict.
 
 !!! note "Generated section"
-    The *Usage and options* section below is generated from the Click definitions of neoload-cli by `mkdocs-click`. The rest of the page is hand-written.
+    The *Usage and options* section below is generated from the code of the CLI. The rest of the page is hand-written.
 
 ## Usage and options
 
