@@ -1,6 +1,6 @@
 # Quick start
 
-Your first as-code test in 10 minutes: write it, replay it on your machine with one virtual user, then run it under load on NeoLoad Web. Each step links to the guide of the NeoLoad Web documentation that covers it in detail.
+Your first as-code test in 10 minutes: write it, validate it on your machine, then run it under load on NeoLoad Web. Each step links to the guide of the NeoLoad Web documentation that covers it in detail.
 
 !!! info "Before you start"
     Python 3, a JDK 21 (for CheckVU) and a NeoLoad Web account with a load zone.
