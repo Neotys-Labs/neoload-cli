@@ -14,15 +14,17 @@ __project_yaml_name = 'default.yaml'
 @click.command()
 @click.argument("command", required=True, type=click.Choice(['create', 'up', 'upload', 'meta']))
 @click.option("--path", "-p", type=click.Path(exists=True), default=os.getcwd(),
-              help="Path of project folder, zip or yml file. . is default value")
+              help="Path of the project: a folder, a zip or a yml file. Default: the current folder")
 @click.option("--save", "-s", type=click.Path(exists=False),
               help="Path to a (non-existent) file ending in .zip to preserve what was uploaded")
 @click.argument("name_or_id", type=str, required=False)
 def cli(command, name_or_id, path, save):
-    """
-    create # Create a local as-code project folder from the demo yaml template.
-    upload # Upload a project to NeoLoad Web test settings (alias: up)        .
-    meta   # Display project metadata from the current test settings          .
+    """Create a local as-code project, upload a project to a test, or show what is uploaded.
+
+    \b
+    - create: create a local as-code project folder from the demo template
+    - upload (alias up): upload a project to the test settings
+    - meta: show the metadata of the project uploaded to the test settings
     """
     if command == "create":
         create_local_project(name_or_id)

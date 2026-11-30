@@ -44,14 +44,16 @@ def load_from_file(file):
               help="Protects a specific Test Result to avoid automatic or accidental manual deletion.")
 def cli(command, name, rename, description, quality_status, junit_file, file, filter, external_url, external_url_label,
         lock):
-    """
-    ls       # Lists test results                                            .
-    summary  # Display a summary of the result : SLAs and statistics         .
-    junitsla # Output SLA results to a file with junit format                .
-    put      # Update the name, description or quality-status of the result  .
-    delete   # Remove a result                                               .
-    use      # Remember the test result you want to work on. Example : neoload
-    |          test-results use MyTest#1 ; neoload test-results summary      .
+    """List, read, update and delete test results; export the SLA results as JUnit.
+
+    \b
+    - ls: list the test results, or show one
+    - summary: print the SLAs and statistics of a result, and exit with its verdict
+    - junitsla: write the SLA results to a JUnit XML file
+    - put: replace the name, description, quality status, link or lock of a result
+    - patch: update only the given fields of a result
+    - use: remember the result the next commands use, for example neoload test-results use MyTest#1
+    - delete: delete a result
     """
     rest_crud.set_current_command()
     if not command:

@@ -7,8 +7,8 @@ from neoload_cli_lib import user_data, tools, rest_crud
 
 @click.command()
 @click.option('--url', default="https://neoload-api.saas.neotys.com/", help="URL of the NeoLoad Web API. Default: the SaaS API", metavar='URL')
-@click.option('--no-write', is_flag=True, help="don't save login on application data")
-@click.option('-l', '--local-conf', is_flag=True, help="save the application data on the current directory")
+@click.option('--no-write', is_flag=True, help="Do not save the login: use it for this command only")
+@click.option('-l', '--local-conf', is_flag=True, help="Save the login in .neoload_cli.yaml in the current folder instead of the user data folder")
 @click.option('--ssl-cert', default="", help="Path to SSL certificate or write False to disable certificate checking")
 @click.option('--workspace', help="The Neoload Web workspace name or id. Optional. If not set, use the API v2 bound to the default workspace.")
 @click.argument('token', required=False)
