@@ -1,6 +1,8 @@
-# Start here
+# Guides
 
 The guides live in the NeoLoad Web documentation, section **Work with as-code**. This site is the reference you go back to while following them.
+
+In a hurry? The [Quick start](quick-start.md) chains the main steps on one page, with a complete first test to copy.
 
 | Guide (NeoLoad Web 2026.3) | What you learn |
 |---|---|

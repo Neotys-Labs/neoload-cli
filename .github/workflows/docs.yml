@@ -1,5 +1,8 @@
 # Build the documentation site (docs/, mkdocs.yml) on pull requests.
 # Broken links and anchors fail the build. The site is not published yet.
+# The as-code DSL reference is generated from the schemas of neoload-models:
+# the weekly build and the repository_dispatch event check a schema change
+# without a neoload-cli commit.
 
 name: Documentation
 
@@ -15,6 +18,10 @@ on:
       - 'neoload/commands/**'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1'   # every Monday, 06:00 UTC
+  repository_dispatch:
+    types: [as-code-schema-updated]   # sent by neoload-models when a schema changes
 
 permissions:
   contents: read
@@ -35,6 +42,9 @@ jobs:
         run: |
           pip install -r requirements-docs.txt
           pip install -e .
+
+      - name: Generate the as-code DSL reference from the schemas of neoload-models
+        run: python scripts/docs/gen_dsl.py --report-missing
 
       - name: Build the site (fails on broken links and anchors)
         run: mkdocs build --strict
