@@ -25,8 +25,9 @@ __yaml_extensions = (".yaml", ".yml")
                    "Disabled by default. Equivalent to setting CHECKVU_CLI_PLAY_THINK_TIME=1.")
 @click.option('-s', '--as-code-schema', default=None,
               help="NeoLoad as-code schema (URL or local path) to validate PROJECT_FILE against. "
-                   "When omitted, download schemas/v<schemaVersion>/as-code.schema.json from neoload-models (v3). "
-                   "If schemaVersion is absent, use schemas/v3.0/as-code.schema.json.",
+                   "When omitted, download from neoload-models (v3) the schema of the schemaVersion of the file, "
+                   "for example schemas/v3.1/as-code.schema.json; schemas/v3.0/as-code.schema.json "
+                   "when schemaVersion is absent.",
               metavar="PATH|URL")
 @click.option('--ssl-cert', default="",
               help="Path to SSL certificate or write False to disable certificate checking. "

@@ -4,8 +4,9 @@ import neoload_cli_lib.schema_validation as schema_validation
 @click.command()
 @click.option('-s', '--as-code-schema', default=None,
               help="NeoLoad as-code schema (URL or local path) to validate FILE against. "
-                   "When omitted, download schemas/v<schemaVersion>/as-code.schema.json from neoload-models (v3). "
-                   "If schemaVersion is absent, use schemas/v3.0/as-code.schema.json.",
+                   "When omitted, download from neoload-models (v3) the schema of the schemaVersion of the file, "
+                   "for example schemas/v3.1/as-code.schema.json; schemas/v3.0/as-code.schema.json "
+                   "when schemaVersion is absent.",
               metavar="PATH|URL")
 @click.option('--schema-url', 'schema_url', default=None, hidden=True,
               help="Deprecated alias for --as-code-schema, kept for backward compatibility.")

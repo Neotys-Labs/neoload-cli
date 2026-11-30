@@ -17,9 +17,9 @@ from neoload_cli_lib import running_tools, tools, rest_crud, user_data, hooks
 @click.option("--web-vu", 'web_vu', help="The number of Web Virtual Users to be reserved for the test.")
 @click.option("--sap-vu", 'sap_vu', help="The number of SAP Virtual Users to be reserved for the test.")
 @click.option("--cirix-vu", 'citrix_vu', hidden = True, help="The number of Citrix Virtual Users to be reserved for the test.") # deprecated option
-@click.option("-d", "--detached", is_flag=True, help="Doesn't wait the end of test")
+@click.option("-d", "--detached", is_flag=True, help="Start the test and return without waiting for its end")
 @click.option('--return-0', 'return_0', is_flag=True, default=False,
-              help="return 0 when test is correctly launched, whatever the result of SLA")
+              help="Exit with 0 when the test completes, even if SLAs failed. A test that does not complete still exits with 2")
 @click.option('--external-url', 'external_url', help="URL to an external system, for example the CI job's link")
 @click.option('--external-url-label', 'external_url_label',
               help="Label to describe the external URL, for example the CI name or job ID")
