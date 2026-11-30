@@ -38,6 +38,9 @@ theme:
 extra_css:
   - stylesheets/extra.css
 
+extra:
+  generator: false   # no "Made with Material for MkDocs" in the footer
+
 validation:
   anchors: warn
 

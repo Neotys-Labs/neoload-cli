@@ -3,7 +3,7 @@
 List, read, update and delete test results; export the SLA results as JUnit.
 
 !!! note "Generated section"
-    The *Usage and options* section below is generated from the Click definitions of neoload-cli by `mkdocs-click`. The rest of the page is hand-written.
+    The *Usage and options* section below is generated from the code of the CLI. The rest of the page is hand-written.
 
 ## Usage and options
 

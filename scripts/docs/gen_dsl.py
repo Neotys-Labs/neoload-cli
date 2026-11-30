@@ -254,7 +254,7 @@ def main():
     for slug, (title, lead, body) in content.items():
         head = ["# %s" % ("As-code DSL" if slug == "index" else title), "",
                 '!!! note "Generated page"',
-                "    Generated from the as-code schema %s of [neoload-models](%s/schemas). Do not edit: change the schema." % (latest, MODELS), ""]
+                "    Generated from the as-code schema %s of [neoload-models](%s/schemas)." % (latest, MODELS), ""]
         if slug == "index":
             if old_keys is None:
                 intro = "The as-code DSL is the YAML format of NeoLoad projects. This reference documents schema **%s**, the version of NeoLoad %s." % (latest, req.get("NeoLoad", "*").replace(">=", "≥ "))
