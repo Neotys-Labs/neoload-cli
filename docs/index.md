@@ -1,3 +1,8 @@
+---
+hide:
+  - toc
+---
+
 # NeoLoad CLI
 
 Load testing as code. Built by an AI agent or by hand, checked in seconds, run at any scale. For developers, DevOps and performance engineers.
