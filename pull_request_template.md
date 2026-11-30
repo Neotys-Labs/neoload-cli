@@ -22,6 +22,10 @@ Values can use regex or a wildcard-star character. Multiple filters shall be del
 
 *EXAMPLE: "Tested locally against SaaS CPV data and added tests/commands/test_results/test_result_ls.py::TestResultLs::test_list_filter"*
 
+## Documentation
+- [ ] The documentation is up to date: help texts (`help=`, docstrings) for options and commands, and the hand-written parts of `docs/commands/` and `docs/reference/` for exit codes and behaviours. See [docs/about/contributing.md](docs/about/contributing.md).
+- [ ] Not needed: no change visible to users.
+
 ## Additional Notes
 [Any other detail that other team members might need to understand so that approving this PR is as easy as possible]
 
