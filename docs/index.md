@@ -24,7 +24,7 @@ neoload run
 
 - **[Quick start](quick-start.md)**
 
-    Your first as-code test in 10 minutes: write it, check it on your machine, run it under load.
+    Your first as-code test in 10 minutes: write it, validate it on your machine, run it under load.
 
 - **[Guides](guides.md)**
 
