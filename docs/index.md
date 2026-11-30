@@ -2,7 +2,7 @@
 
 Load testing as code. Built by an AI agent or by hand, checked in seconds, run at any scale. For developers, DevOps and performance engineers.
 
-This site is the **reference** of the NeoLoad command-line interface (CLI) and of the as-code format. To learn how to install the CLI and write, check and run a first test, see [Start here](start.md).
+This site is the **reference** of the NeoLoad command-line interface (CLI) and of the as-code format. To learn how to install the CLI and write, check and run a first test, see the [Quick start](quick-start.md) and the [Guides](guides.md).
 
 ```bash
 pip install neoload
@@ -17,13 +17,21 @@ neoload run
 
 <div class="grid cards" markdown>
 
-- **[Start here](start.md)**
+- **[Quick start](quick-start.md)**
+
+    Your first as-code test in 10 minutes: write it, check it on your machine, run it under load.
+
+- **[Guides](guides.md)**
 
     Install the CLI, write a first as-code test, check it, run it, add it to a pipeline: the guides of the NeoLoad Web documentation.
 
 - **[Commands](commands/run.md)**
 
     Every command of the CLI: options generated from the code, exit codes, examples and behaviours.
+
+- **[As-code DSL](dsl/index.md)**
+
+    Every element of the as-code YAML format, generated from the schema: fields, types, defaults, examples.
 
 - **[Exit codes](reference/exit-codes.md)**
 

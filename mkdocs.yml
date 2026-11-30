@@ -61,7 +61,8 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Start here: start.md
+  - Quick start: quick-start.md
+  - Guides: guides.md
   - Commands:
       - Connect:
           - neoload login: commands/login.md
@@ -89,6 +90,19 @@ nav:
           - neoload config: commands/config.md
           - neoload docker: commands/docker.md
       - Global options and chaining: commands/global-options.md
+  - As-code DSL:
+      - Overview: dsl/index.md
+      - Servers: dsl/servers.md
+      - Variables: dsl/variables.md
+      - User paths: dsl/user-paths.md
+      - HTTP steps: dsl/steps-http.md
+      - Logic steps: dsl/steps-logic.md
+      - WebSocket steps: dsl/steps-websocket.md
+      - RealBrowser steps: dsl/steps-browser.md
+      - Shared elements: dsl/shared-elements.md
+      - Populations and scenarios: dsl/populations-scenarios.md
+      - SLA profiles: dsl/slas.md
+      - Project settings: dsl/project-settings.md
   - Reference:
       - Exit codes: reference/exit-codes.md
       - Configuration and environment: reference/configuration.md
