@@ -111,3 +111,18 @@
 .md-typeset table:not([class]):has(td:nth-child(3):last-child) td:nth-child(3) { min-width: 14rem; }
 .md-typeset table:not([class]):has(td:nth-child(3):last-child) td:first-child code { white-space: normal; }
 .md-typeset table:not([class]) td em { color: #b3261e; font-style: normal; font-size: 0.85em; }
+
+/* Table of contents (right column): the panel fits its entries instead of
+   taking the full height of the screen, and scrolls when it is longer. */
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--secondary .md-sidebar__scrollwrap {
+    height: auto !important;
+    max-height: calc(100vh - 7rem);
+    overflow-y: auto;
+  }
+}
+
+/* Command pages: the heading that mkdocs-click adds to its generated section
+   ("neoload run" under "Usage and options") repeats the page title; keep it
+   in the page, not in the table of contents. */
+.md-nav--secondary .md-nav__item:has(> .md-nav__link[href^="#neoload-"]) { display: none; }
