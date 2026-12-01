@@ -145,5 +145,15 @@ class TestSchemaValidation:
         assert 'compatibility.json' in mock_get.call_args.args[0]
         return spec, key
 
+    def test_builtin_models_http_error_warns_to_update_the_cli(self, caplog):
+        response = mock.Mock(status_code=404, text='Not Found')
+        response.headers.get.return_value = None
+        url = schema_validation.schema_url_for_version('3.0')
+        with mock.patch('requests.get', return_value=response):
+            content, _etag, not_modified = schema_validation.get_network_schema_by_spec(url, '')
+        assert content is None
+        assert not_modified is False
+        assert 'Is this CLI up to date? Make sure it is with: pip install -U neoload' in caplog.text
+
 
 __schema_url__ = schema_validation.schema_url_for_version('3.0')
