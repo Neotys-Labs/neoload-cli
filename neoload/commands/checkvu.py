@@ -11,12 +11,17 @@ __yaml_extensions = (".yaml", ".yml")
 
 @click.command()
 @click.option('-e', '--engine-jar', '--jar',
-              help="Skip the latest-JAR download and run this CheckVU engine: a local patched file "
-                   "(hotfix / air-gapped) or a download URL. If omitted, the latest JAR for this OS "
-                   "is downloaded and cached.",
+              help="Skip version selection and run this CheckVU engine: a local patched file "
+                   "(hotfix / air-gapped) or a download URL.",
               metavar="PATH|URL")
-@click.option('-j', '--java', help="Path to the java executable to use. "
-                            "Defaults to JAVA_HOME/bin/java, then java on the PATH.", metavar="PATH")
+@click.option('--version', 'checkvu_version', default=None,
+              help="CheckVU release line (e.g. 2026.3), exact version (e.g. 2026.3.0), or 'latest'. "
+                   "Overrides checkvu.version for this run without modifying the saved configuration.",
+              metavar="VERSION")
+@click.option('-j', '--java', help="Path to the java executable to use. Overrides checkvu.java.path "
+                                   "for this run without modifying the saved configuration. "
+                                   "Defaults to checkvu.java.path, JAVA_HOME/bin/java, then java on the PATH.",
+              metavar="PATH")
 @click.option('-u', '--user-path', help="Run only the specified user path. If omitted, all user paths in the file "
                                   "are executed sequentially. An unknown name fails and lists the user paths "
                                   "found in the file.", metavar="NAME")
@@ -75,8 +80,8 @@ __yaml_extensions = (".yaml", ".yml")
                    "After neoload login, a retained work directory contains the NeoLoad Web token in clear "
                    "text in conf/controller.properties; treat it as confidential.")
 @click.argument('project_file')
-def cli(engine_jar, java, user_path, play_think_time, as_code_schema, ssl_cert, unsafe_skip_jar_verification,
-        controller_properties, load_generator_properties,
+def cli(engine_jar, checkvu_version, java, user_path, play_think_time, as_code_schema, ssl_cert,
+        unsafe_skip_jar_verification, controller_properties, load_generator_properties,
         app_proxy, app_proxy_username, app_proxy_bypass, output, work_dir, keep_temp_work_dir,
         project_file):
     """  Validate the User Paths of a NeoLoad as-code Project locally.
@@ -100,12 +105,28 @@ def cli(engine_jar, java, user_path, play_think_time, as_code_schema, ssl_cert, 
         raise cli_exception.CliException("Project file not found: " + project_file)
     print(schema_validation.validate_path(project_file, as_code_schema, ssl_cert), flush=True)
 
-    java_executable = checkvu_runner.resolve_java(java)
-    checkvu_runner.check_java_version(java_executable)
+    resolved_jar, jar_identity = checkvu_runner.select_jar(
+        engine_jar=engine_jar,
+        version=checkvu_version,
+        ssl_cert=ssl_cert,
+    )
+    logging.debug("Using CheckVU JAR at '%s' (version=%s, java=%s)",
+                  os.path.abspath(resolved_jar), jar_identity.version, jar_identity.java)
 
-    resolved_jar = checkvu_runner.resolve_jar(engine_jar, ssl_cert, java_executable,
-                                              verify_signature=not unsafe_skip_jar_verification)
-    logging.debug("Using CheckVU JAR at '%s'", os.path.abspath(resolved_jar))
+    java_executable, java_source = checkvu_runner.resolve_java_with_source(
+        java_option=java,
+        required_major=jar_identity.java,
+    )
+    checkvu_runner.check_java_version(
+        java_executable,
+        required_major=jar_identity.java,
+        from_config=(java_source == "config"),
+    )
+    checkvu_runner.verify_jar_signature(
+        resolved_jar,
+        java_executable,
+        verify_signature=not unsafe_skip_jar_verification,
+    )
 
     with checkvu_runner.prepare_controller_properties(
             controller_properties) as resolved_controller_properties:
