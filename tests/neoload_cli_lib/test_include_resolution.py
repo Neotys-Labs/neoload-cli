@@ -194,7 +194,7 @@ class TestValidateYamlDir:
 
     def test_nested_fragment_include_resolves_relative_to_true_root(self, tmp_path):
         # A fragment's own "includes:" is resolved relative to the true
-        # root's directory (matching resolve_includes() semantics), not the
+        # root's directory (matching resolve_includes_recursively() semantics), not the
         # fragment's own directory - so it must still be recognized as a
         # fragment, and its own nested include must not become a spurious
         # root either.
@@ -208,3 +208,48 @@ class TestValidateYamlDir:
 
         # Must not raise, and must only treat root.yaml as a root project.
         schema_validation.validate_yaml_dir(str(project_dir), str(schema_path))
+
+    def test_warns_when_yaml_files_declare_different_schema_versions(self, tmp_path, caplog):
+        # a.yaml sets 3.0, b.yaml repeats it as a number, plain.yaml omits it.
+        # Only root.yaml disagrees, and that version still wins the merge.
+        schema_path = _write_versioned_schema(tmp_path)
+        (tmp_path / 'root.yaml').write_text(
+            'name: root\nschemaVersion: "3.2"\nincludes:\n  - a.yaml\n  - b.yaml\n  - plain.yaml\n')
+        (tmp_path / 'a.yaml').write_text('schemaVersion: "3.0"\n')
+        (tmp_path / 'b.yaml').write_text('schemaVersion: 3\n')
+        (tmp_path / 'plain.yaml').write_text('servers:\n  - name: s1\n')
+
+        with caplog.at_level('WARNING'):
+            version = schema_validation.validate_yaml(str(tmp_path / 'root.yaml'), str(schema_path))
+
+        assert version == '3.2'
+        assert caplog.text.count('declares schemaVersion') == 1
+        assert 'root.yaml' in caplog.text
+        assert 'declares schemaVersion 3.2, different from 3.0.' in caplog.text
+
+    def test_directory_of_roots_with_different_schema_versions_warns(self, tmp_path, caplog):
+        schema_path = _write_versioned_schema(tmp_path)
+        projects = tmp_path / 'projects'
+        projects.mkdir()
+        (projects / 'a.yaml').write_text('name: a\nschemaVersion: "3.0"\n')
+        (projects / 'b.yaml').write_text('name: b\nschemaVersion: "3.1"\n')
+
+        with caplog.at_level('WARNING'):
+            schema_validation.validate_path(str(projects), str(schema_path))
+
+        assert 'Multiple as-code schema versions were found (3.0, 3.1).' in caplog.text
+        assert 'please set the same schemaVersion in all yaml files.' in caplog.text
+
+
+def _write_versioned_schema(tmp_path):
+    schema_path = tmp_path / 'schema.json'
+    schema_path.write_text(json.dumps({
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "name": {"type": "string"},
+            "schemaVersion": {},
+            "servers": {"type": "array"},
+        },
+    }))
+    return schema_path
