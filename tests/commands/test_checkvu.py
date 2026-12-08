@@ -6,7 +6,7 @@ import pytest
 from click.testing import CliRunner
 
 from commands.checkvu import cli as checkvu
-from neoload_cli_lib import checkvu_runner
+from neoload_cli_lib import checkvu_runner, user_data
 import neoload_cli_lib.schema_validation as schema_validation
 
 
@@ -153,13 +153,11 @@ class TestCheckvuRunner:
         login_data.get_url.return_value = checkvu_runner.SAAS_API_URL
         login_data.get_token.return_value = "current-token"
 
-        with mock.patch.object(checkvu_runner.user_data, "get_user_data",
-                               return_value=login_data):
-            with checkvu_runner.prepare_controller_properties(str(existing)) as generated:
-                generated_path = generated
-                with open(generated, encoding="utf-8") as stream:
-                    content = stream.read()
-                assert os.path.isfile(generated)
+        with checkvu_runner.prepare_controller_properties(login_data, str(existing)) as generated:
+            generated_path = generated
+            with open(generated, encoding="utf-8") as stream:
+                content = stream.read()
+            assert os.path.isfile(generated)
 
         assert content == (
             "custom.property=value\n"
@@ -170,27 +168,15 @@ class TestCheckvuRunner:
         assert existing.read_text() == "custom.property=value"
         assert not os.path.exists(generated_path)
 
-    def test_prepare_controller_properties_keeps_overlay_without_login(self, tmp_path):
-        existing = tmp_path / "controller.properties"
-        existing.write_text("custom.property=value")
-
-        with mock.patch.object(checkvu_runner.user_data, "get_user_data",
-                               return_value=None):
-            with checkvu_runner.prepare_controller_properties(str(existing)) as resolved:
-                assert resolved == str(existing)
-
-        assert existing.is_file()
-
-    def test_prepare_controller_properties_rejects_missing_overlay_when_logged_in(self):
+    def test_prepare_controller_properties_rejects_missing_overlay(self):
         login_data = mock.Mock()
         login_data.get_url.return_value = checkvu_runner.SAAS_API_URL
         login_data.get_token.return_value = "token"
 
-        with mock.patch.object(checkvu_runner.user_data, "get_user_data",
-                               return_value=login_data):
-            with pytest.raises(checkvu_runner.cli_exception.CliException) as err:
-                with checkvu_runner.prepare_controller_properties("/does/not/exist.properties"):
-                    pass
+        with pytest.raises(checkvu_runner.cli_exception.CliException) as err:
+            with checkvu_runner.prepare_controller_properties(
+                    login_data, "/does/not/exist.properties"):
+                pass
 
         assert "Controller properties file not found" in str(err.value)
 
@@ -435,13 +421,59 @@ class TestCheckvuRunner:
         signature_checked.assert_not_called()
 
 
+def _saved_login(throw=True):
+    login = mock.Mock()
+    login.get_url.return_value = checkvu_runner.SAAS_API_URL
+    login.get_token.return_value = "saved-token"
+    return login
+
+
+def _without_controller_properties(command):
+    index = command.index("--controller-properties")
+    return command[:index] + command[index + 2:]
+
+
 @pytest.mark.validation
 class TestCheckvuCommand:
     @pytest.fixture(autouse=True)
-    def no_saved_login(self):
-        with mock.patch.object(checkvu_runner.user_data, "get_user_data",
-                               return_value=None):
+    def saved_login(self):
+        with mock.patch.object(user_data, "get_user_data", side_effect=_saved_login):
             yield
+
+    def test_missing_login_fails_before_schema_and_jar(self, tmp_path):
+        runner = CliRunner()
+        project = self._yaml_file(tmp_path)
+
+        def not_logged(throw=True):
+            if throw:
+                raise checkvu_runner.cli_exception.CliException(
+                    'You aren\'t logged. Please use command "neoload login" first')
+            return None
+
+        with mock.patch.object(user_data, "get_user_data", side_effect=not_logged), \
+                mock.patch.object(schema_validation, "validate_path") as validate_path, \
+                mock.patch.object(checkvu_runner, "resolve_java") as resolve_java, \
+                mock.patch.object(checkvu_runner, "resolve_jar") as resolve_jar:
+            result = runner.invoke(checkvu, [project])
+        assert result.exit_code == 1
+        assert 'You aren\'t logged. Please use command "neoload login" first' in result.output
+        validate_path.assert_not_called()
+        resolve_java.assert_not_called()
+        resolve_jar.assert_not_called()
+
+    def test_bad_path_is_reported_before_login(self, tmp_path):
+        runner = CliRunner()
+        missing = str(tmp_path / "missing.yaml")
+        not_yaml = tmp_path / "project.txt"
+        not_yaml.write_text("x")
+        with mock.patch.object(user_data, "get_user_data") as get_user_data:
+            missing_result = runner.invoke(checkvu, [missing])
+            extension_result = runner.invoke(checkvu, [str(not_yaml)])
+        assert missing_result.exit_code == 1
+        assert "Project file not found" in missing_result.output
+        assert extension_result.exit_code == 1
+        assert "must be a yaml" in extension_result.output
+        get_user_data.assert_not_called()
 
     def _yaml_file(self, tmp_path):
         p = tmp_path / "project.yaml"
@@ -496,7 +528,7 @@ class TestCheckvuCommand:
             result = runner.invoke(checkvu, [project, "--jar", str(jar)])
         assert result.exit_code == 0
         dl.assert_not_called()
-        assert recorded['command'] == _java_jar(str(jar), project)
+        assert _without_controller_properties(recorded['command']) == _java_jar(str(jar), project)
 
     def test_argv_assembly_and_exit_code(self, tmp_path):
         runner = CliRunner()
@@ -514,7 +546,7 @@ class TestCheckvuCommand:
                 mock.patch('subprocess.run', side_effect=fake_run):
             result = runner.invoke(checkvu, [project])
         assert result.exit_code == 0
-        assert recorded['command'] == _java_jar("checkvu.jar", project)
+        assert _without_controller_properties(recorded['command']) == _java_jar("checkvu.jar", project)
 
     def test_saved_saas_login_is_forwarded_in_temporary_controller_properties(self, tmp_path):
         runner = CliRunner()
@@ -536,8 +568,7 @@ class TestCheckvuCommand:
                 mock.patch.object(checkvu_runner, 'resolve_java', return_value="java"), \
                 mock.patch.object(checkvu_runner, 'check_java_version', return_value=21), \
                 mock.patch.object(checkvu_runner, 'resolve_jar', return_value="checkvu.jar"), \
-                mock.patch.object(checkvu_runner.user_data, 'get_user_data',
-                                  return_value=login_data), \
+                mock.patch.object(user_data, 'get_user_data', return_value=login_data), \
                 mock.patch('subprocess.run', side_effect=fake_run):
             result = runner.invoke(checkvu, [project])
 
@@ -581,7 +612,8 @@ class TestCheckvuCommand:
                 mock.patch('subprocess.run', side_effect=fake_run):
             result = runner.invoke(checkvu, [project, "--play-think-time"])
         assert result.exit_code == 0
-        assert recorded['command'] == _java_jar("checkvu.jar", "--play-think-time", project)
+        assert _without_controller_properties(recorded['command']) == _java_jar(
+            "checkvu.jar", "--play-think-time", project)
 
     def test_nonzero_exit_code(self, tmp_path):
         runner = CliRunner()

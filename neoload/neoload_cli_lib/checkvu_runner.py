@@ -10,7 +10,7 @@ from urllib.parse import unquote, urlencode, urlparse
 
 import requests
 
-from neoload_cli_lib import cli_exception, jar_signature, paths, user_data
+from neoload_cli_lib import cli_exception, jar_signature, paths
 
 REQUIRED_JAVA_VERSION = 21
 SAAS_API_URL = "https://neoload-api.saas.neotys.com/"
@@ -338,18 +338,12 @@ def _escape_property_value(value):
 
 
 @contextmanager
-def prepare_controller_properties(controller_properties=None):
-    """Merge saved NeoLoad Web login details into a temporary controller overlay.
+def prepare_controller_properties(login_data, controller_properties=None):
+    """Merge NeoLoad Web login details into a temporary controller overlay.
 
-    An explicit user overlay is copied first, then the current login values are
-    appended so they take precedence. Without saved login data, the original
-    overlay path is returned unchanged.
+    An explicit user overlay is copied first, then the login values are
+    appended so they take precedence.
     """
-    login_data = user_data.get_user_data(throw=False)
-    if login_data is None:
-        yield controller_properties
-        return
-
     with tempfile.TemporaryDirectory(prefix="neoload-checkvu-") as temp_dir:
         generated_path = os.path.join(temp_dir, "controller.properties")
         if controller_properties:
