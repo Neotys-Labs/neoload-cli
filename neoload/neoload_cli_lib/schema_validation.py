@@ -20,6 +20,7 @@ YAML_NOT_CONFIRM_MESSAGE = "YAML does not confirm to NeoLoad DSL schema."
 __models_raw_root = "https://raw.githubusercontent.com/Neotys-Labs/neoload-models/v3"
 __compatibility_url = __models_raw_root + "/schemas/compatibility.json"
 __default_schema_version = "3.0"
+__models_url_outdated_warning = "Is this CLI up to date? Make sure it is with: pip install -U neoload"
 
 _MERGED_ARRAY_FIELDS = ['sla_profiles', 'variables', 'servers', 'user_paths', 'populations', 'scenarios', 'frameworks']
 _MERGED_SPECIAL_FIELDS = set(_MERGED_ARRAY_FIELDS) | {'project_settings', 'name', 'includes', 'schemaVersion'}
@@ -333,6 +334,10 @@ def is_network_spec(schema_spec):
     return type(schema_spec).__name__ != 'LocalPath' and '://' in str(schema_spec)
 
 
+def _is_builtin_models_url(url):
+    return str(url).startswith(__models_raw_root)
+
+
 def get_network_schema_by_spec(schema_spec, ssl_cert, cached_etag=None):
     headers = {'If-None-Match': cached_etag} if cached_etag else {}
     if cached_etag:
@@ -342,11 +347,19 @@ def get_network_schema_by_spec(schema_spec, ssl_cert, cached_etag=None):
     try:
         response = requests.get(schema_spec, headers=headers, verify=tools.ssl_cert_to_verify(ssl_cert))
     except Exception as err:
-        logging.warning('Could not obtain source schema {}\n{}'.format(schema_spec, err))
+        logging.warning('Could not obtain source schema %s: %s' % (schema_spec, err))
+        if _is_builtin_models_url(schema_spec):
+            logging.warning(__models_url_outdated_warning)
         return None, cached_etag, False
 
     if response.status_code == 304:
         return None, cached_etag, True
+
+    http_status = response.status_code
+    if _is_builtin_models_url(schema_spec) and isinstance(http_status, int) and http_status >= 400:
+        logging.warning('Could not obtain source schema %s: HTTP %s' % (schema_spec, http_status))
+        logging.warning(__models_url_outdated_warning)
+        return None, cached_etag, False
 
     etag = response.headers.get('ETag')
     return response.text, etag if isinstance(etag, str) else None, False
