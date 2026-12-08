@@ -4,7 +4,7 @@ import sys
 
 import click
 
-from neoload_cli_lib import checkvu_runner, cli_exception
+from neoload_cli_lib import checkvu_runner, cli_exception, user_data
 import neoload_cli_lib.schema_validation as schema_validation
 
 __yaml_extensions = (".yaml", ".yml")
@@ -72,7 +72,7 @@ __yaml_extensions = (".yaml", ".yml")
               help="Keep the temporary work directory after the run instead of deleting it. "
                    "Equivalent to setting CHECKVU_CLI_KEEP_TEMP_WORK_DIR=1. "
                    "Has no effect when --work-dir is already set, since that directory is never auto-deleted. "
-                   "After neoload login, a retained work directory contains the NeoLoad Web token in clear "
+                   "A retained work directory contains the NeoLoad Web token in clear "
                    "text in conf/controller.properties; treat it as confidential.")
 @click.argument('project_file')
 def cli(engine_jar, java, user_path, play_think_time, as_code_schema, ssl_cert, unsafe_skip_jar_verification,
@@ -98,6 +98,7 @@ def cli(engine_jar, java, user_path, play_think_time, as_code_schema, ssl_cert, 
         raise cli_exception.CliException("Project file must be a yaml (\".yaml\", \".yml\") file: " + project_file)
     if not os.path.isfile(project_file):
         raise cli_exception.CliException("Project file not found: " + project_file)
+    login_data = user_data.get_user_data(throw=True)
     print(schema_validation.validate_path(project_file, as_code_schema, ssl_cert), flush=True)
 
     java_executable = checkvu_runner.resolve_java(java)
@@ -108,7 +109,7 @@ def cli(engine_jar, java, user_path, play_think_time, as_code_schema, ssl_cert, 
     logging.debug("Using CheckVU JAR at '%s'", os.path.abspath(resolved_jar))
 
     with checkvu_runner.prepare_controller_properties(
-            controller_properties) as resolved_controller_properties:
+            login_data, controller_properties) as resolved_controller_properties:
         command = checkvu_runner.build_command(
             java_executable, resolved_jar, project_file,
             user_path=user_path,
