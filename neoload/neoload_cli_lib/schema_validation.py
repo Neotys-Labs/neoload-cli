@@ -73,7 +73,7 @@ def merge_projects(projects):
     return merged
 
 
-def resolve_includes(entry_file_path, project_root=None, _ancestors=None, _paths=None, _resolved_once=None):
+def resolve_includes_recursively(entry_file_path, project_root=None, _ancestors=None, _paths=None, _resolved_once=None):
     entry_file_path = os.path.abspath(entry_file_path)
     if project_root is None:
         project_root = os.path.dirname(entry_file_path)
@@ -103,7 +103,7 @@ def resolve_includes(entry_file_path, project_root=None, _ancestors=None, _paths
                 "The 'includes' field accepts only the following file extensions: 'yaml' or 'yml': %s" % include_path)
         if not os.path.exists(include_path):
             raise cli_exception.CliException('As code file not found: %s' % include_path)
-        resolved.extend(resolve_includes(include_path, project_root, _ancestors | {entry_file_path}, _paths,
+        resolved.extend(resolve_includes_recursively(include_path, project_root, _ancestors | {entry_file_path}, _paths,
                                         _resolved_once))
     resolved.append(doc)
     if _paths is not None:
@@ -113,10 +113,11 @@ def resolve_includes(entry_file_path, project_root=None, _ancestors=None, _paths
 
 def resolve_and_merge_project(entry_file_path):
     paths = []
-    resolved = resolve_includes(entry_file_path, _paths=paths)
+    includes = resolve_includes_recursively(entry_file_path, _paths=paths)
     logging.debug("Resolved includes for %s:\n%s" % (
         entry_file_path, "\n".join("  - %s" % p for p in paths)))
-    return merge_projects(resolved)
+    _warn_if_several_schema_versions_in_projects(paths, includes)
+    return merge_projects(includes)
 
 
 def normalize_schema_version(value):
@@ -154,7 +155,6 @@ def validation_message(versions, is_valid, is_directory=False, detail=None):
     if len(versions) == 1:
         version_label = 'NeoLoad DSL schema version %s' % versions[0]
     else:
-        # TODO looks like the CLI validate against several versions... Should we allow this or force to have a single version ???? Looks suspicious
         version_label = 'NeoLoad DSL schema versions %s' % ', '.join(versions)
 
     if not is_valid:
@@ -169,6 +169,36 @@ def validation_message(versions, is_valid, is_directory=False, detail=None):
     if '3.0' in versions:
         message += '\n\n' + _SCHEMA_3_0_UPGRADE_NOTICE
     return message
+
+
+def _warn_if_several_schema_versions_in_projects(paths, projects):
+    """Log one warning per yaml file whose explicit schemaVersion disagrees with an earlier file.
+
+    Files that omit schemaVersion are ignored. The root file is included, not only its includes.
+    """
+    chosen_version = None
+    for path, project in zip(paths, projects):
+        raw = project.get('schemaVersion') if isinstance(project, dict) else None
+        if raw is None or raw == '':
+            continue
+        try:
+            version = normalize_schema_version(raw)
+        except cli_exception.CliException:
+            continue
+        if chosen_version is not None and version != chosen_version:
+            logging.warning(
+                '%s declares schemaVersion %s, different from %s. '
+                'This is not recommended, please set the same schemaVersion in all yaml files.'
+                % (path, version, chosen_version))
+        chosen_version = version
+
+
+def _warn_if_several_schema_versions(versions):
+    if len(versions) > 1:
+        logging.warning(
+            'Multiple as-code schema versions were found (%s). '
+            'This is not recommended, please set the same schemaVersion in all yaml files.'
+            % ', '.join(versions))
 
 
 def load_supported_schema_versions(ssl_cert=''):
@@ -283,7 +313,7 @@ def validate_yaml_dir(path, schema_spec, ssl_cert='',continue_on_error=True):
     for file_path in all_files:
         try:
             resolved_paths = []
-            resolve_includes(file_path, _paths=resolved_paths)
+            resolve_includes_recursively(file_path, _paths=resolved_paths)
         except cli_exception.CliException:
             continue
         referenced.update(p for p in resolved_paths if p != file_path)
@@ -429,6 +459,7 @@ def validate_path(file, schema_url, ssl_cert=''):
     try:
         if os.path.isdir(path):
             versions = validate_yaml_dir(path, schema_url, ssl_cert)
+            _warn_if_several_schema_versions(versions)
             return validation_message(versions, is_valid=True, is_directory=True)
         version = validate_yaml(file, schema_url, ssl_cert)
         return validation_message(version, is_valid=True)
