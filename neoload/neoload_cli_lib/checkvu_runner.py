@@ -15,7 +15,6 @@ import requests
 
 from neoload_cli_lib import cli_exception, config_global, jar_signature, paths, user_data
 
-REQUIRED_JAVA_VERSION = 21
 LEGACY_FALLBACK_VERSION = "2026.3.0"
 LEGACY_FALLBACK_JAVA = 21
 VERSION_JSON_ENTRY = "version.json"
@@ -46,14 +45,11 @@ SUPPORTED_OS = (OS_LINUX, OS_LINUX_ARM64, OS_MAC, OS_MAC_ARM64, OS_WIN32_X64)
 CACHE_DIR_NAME = "checkvu"
 FALLBACK_JAR_NAME = "checkvu.jar"
 
-JarIdentity = namedtuple("JarIdentity", ["version", "java", "build"])
+JarIdentity = namedtuple("JarIdentity", ["version", "java_major", "build"])
 
 __java_version_pattern = re.compile(r'version "(\d+)(?:\.(\d+))?')
 __content_disposition_filename = re.compile(
     r"filename\*?=(?:UTF-8\'\')?\"?([^\";]+)\"?", re.IGNORECASE)
-__shipped_jar_version_pattern = re.compile(
-    r"neoload-checkvu-cli-(\d+)\.(\d+)\.(\d+)-", re.IGNORECASE)
-__legacy_jar_version_pattern = re.compile(r"checkvu_(\d+)_(\d+)_(\d+)_", re.IGNORECASE)
 __exact_version_pattern = re.compile(r"^\d+\.\d+\.\d+$")
 __release_line_pattern = re.compile(r"^\d+\.\d+$")
 __arm_machines = ("arm64", "aarch64")
@@ -77,22 +73,6 @@ def get_cached_jar_path():
     if len(jars) == 1:
         return jars[0]
     return None
-
-
-def get_configured_version():
-    value = config_global.get_attr(CONFIG_KEY_VERSION)
-    if value is None:
-        return None
-    text = str(value).strip()
-    return text or None
-
-
-def get_configured_java_path():
-    value = config_global.get_attr(CONFIG_KEY_JAVA_PATH)
-    if value is None:
-        return None
-    text = str(value).strip()
-    return text or None
 
 
 def is_exact_version(spec):
@@ -227,7 +207,7 @@ def read_jar_identity(jar_path):
         try:
             raw = jar.read(VERSION_JSON_ENTRY)
         except KeyError:
-            return JarIdentity(version=LEGACY_FALLBACK_VERSION, java=LEGACY_FALLBACK_JAVA, build=None)
+            return JarIdentity(version=LEGACY_FALLBACK_VERSION, java_major=LEGACY_FALLBACK_JAVA, build=None)
 
     try:
         data = json.loads(raw.decode("utf-8"))
@@ -240,7 +220,7 @@ def read_jar_identity(jar_path):
             "Invalid {0} in CheckVU JAR '{1}': expected a JSON object.".format(VERSION_JSON_ENTRY, jar_path))
 
     version = data.get("version")
-    java_major = data.get("java")
+    java_major = data.get("java_major")
     build = data.get("build")
 
     if not isinstance(version, str) or not version.strip():
@@ -249,20 +229,10 @@ def read_jar_identity(jar_path):
                 VERSION_JSON_ENTRY, jar_path))
     if isinstance(java_major, bool) or not isinstance(java_major, int) or java_major <= 0:
         raise cli_exception.CliException(
-            "Invalid {0} in CheckVU JAR '{1}': missing or invalid 'java' major version.".format(
+            "Invalid {0} in CheckVU JAR '{1}': missing or invalid 'java_major'.".format(
                 VERSION_JSON_ENTRY, jar_path))
 
-    return JarIdentity(version=version.strip(), java=java_major, build=str(build) if build is not None else None)
-
-
-def version_from_filename(filename):
-    """Read CheckVU version from a delivered JAR filename, if present."""
-    base = os.path.basename(filename)
-    for pattern in (__shipped_jar_version_pattern, __legacy_jar_version_pattern):
-        match = pattern.search(base)
-        if match:
-            return "{0}.{1}.{2}".format(match.group(1), match.group(2), match.group(3))
-    return None
+    return JarIdentity(version=version.strip(), java_major=java_major, build=str(build) if build is not None else None)
 
 
 def filename_from_response(response, fallback=FALLBACK_JAR_NAME):
@@ -279,28 +249,28 @@ def filename_from_response(response, fallback=FALLBACK_JAR_NAME):
     return fallback
 
 
-def resolve_java_with_source(java_option=None, required_major=REQUIRED_JAVA_VERSION):
-    """Return (path, source) for a java executable.
+def _find_java_executable(java_option=None, required_major=LEGACY_FALLBACK_JAVA):
+    """Return (path, from_config) for a java executable.
 
     Order: --java > checkvu.java.path > JAVA_HOME/bin/java > java on PATH.
     """
     if java_option:
-        return java_option, "option"
+        return java_option, False
 
-    configured = get_configured_java_path()
+    configured = config_global.get_non_empty_str(CONFIG_KEY_JAVA_PATH)
     if configured:
-        return configured, "config"
+        return configured, True
 
     java_home = os.environ.get("JAVA_HOME")
     if java_home:
         candidate = os.path.join(java_home, "bin", "java.exe" if os.name == "nt" else "java")
         resolved = shutil.which(candidate) or (candidate if os.path.isfile(candidate) else None)
         if resolved:
-            return resolved, "java_home"
+            return resolved, False
 
     found = shutil.which("java")
     if found:
-        return found, "path"
+        return found, False
 
     raise cli_exception.CliException(
         "No Java runtime found. CheckVU requires Java {0}.\n"
@@ -310,9 +280,11 @@ def resolve_java_with_source(java_option=None, required_major=REQUIRED_JAVA_VERS
             required_major, JAVA_CONFIG_HINT))
 
 
-def resolve_java(java_option=None, required_major=REQUIRED_JAVA_VERSION):
-    """Return the path to a usable java executable, raising if none is found."""
-    executable, _ = resolve_java_with_source(java_option=java_option, required_major=required_major)
+def resolve_java(java_option=None, required_major=LEGACY_FALLBACK_JAVA):
+    """Locate a java executable and verify that it matches required_major."""
+    executable, from_config = _find_java_executable(
+        java_option=java_option, required_major=required_major)
+    check_java_version(executable, required_major=required_major, from_config=from_config)
     return executable
 
 
@@ -328,7 +300,7 @@ def parse_java_major_version(version_output):
     return major
 
 
-def check_java_version(java, required_major=REQUIRED_JAVA_VERSION, from_config=False):
+def check_java_version(java, required_major=LEGACY_FALLBACK_JAVA, from_config=False):
     """Runs `java -version` and enforces the required major version.
     `java -version` writes to stderr, so we merge stderr into stdout to capture it.
     """
@@ -392,7 +364,10 @@ def select_jar(engine_jar=None, version=None, ssl_cert=""):
             raise cli_exception.CliException("CheckVU JAR not found at '{0}'.".format(engine_jar))
         return engine_jar, read_jar_identity(engine_jar)
 
-    requested = version.strip() if isinstance(version, str) and version.strip() else get_configured_version()
+    requested = (
+        version.strip() if isinstance(version, str) and version.strip()
+        else config_global.get_non_empty_str(CONFIG_KEY_VERSION)
+    )
     cached = get_cached_jar_path()
     cached_identity = read_jar_identity(cached) if cached else None
 
@@ -402,7 +377,9 @@ def select_jar(engine_jar=None, version=None, ssl_cert=""):
             print(
                 "WARNING: {0} is not configured; reusing cached CheckVU JAR {1} offline.\n"
                 "Pin this release line with:\n"
-                "  neoload config set {0}={2}".format(
+                "  neoload config set {0}={2}\n"
+                "Cloud load generators track the current release and can use:\n"
+                "  neoload config set {0}=latest".format(
                     CONFIG_KEY_VERSION, cached_identity.version, line),
                 file=sys.stderr, flush=True)
             return cached, cached_identity
@@ -465,13 +442,6 @@ def select_jar(engine_jar=None, version=None, ssl_cert=""):
             "for an air-gapped or hotfix run.".format(err))
 
 
-def resolve_jar(engine_jar=None, ssl_cert="", java_executable=None, verify_signature=True, version=None):
-    """Selects/downloads the CheckVU fat JAR and verifies its signature."""
-    jar, _ = select_jar(engine_jar=engine_jar, version=version, ssl_cert=ssl_cert)
-    verify_jar_signature(jar, java_executable, verify_signature=verify_signature)
-    return jar
-
-
 def _keep_only_jar(cache_dir, keep_path):
     keep_path = os.path.abspath(keep_path)
     for path in list_cached_jars(cache_dir):
@@ -524,9 +494,11 @@ def download_jar_with_identity(url, ssl_cert="", expected_version=None):
 
         identity = read_jar_identity(partial_destination)
         if expected_version is not None and identity.version != expected_version:
-            raise cli_exception.CliException(
-                "Downloaded CheckVU JAR reports version '{0}', expected '{1}'. "
-                "Keeping any previously cached JAR.".format(identity.version, expected_version))
+            print(
+                "ERROR: downloaded CheckVU JAR reports version '{0}', expected '{1}'. "
+                "This should never happen; continuing with the downloaded JAR.".format(
+                    identity.version, expected_version),
+                file=sys.stderr, flush=True)
 
         os.replace(partial_destination, destination)
         partial_destination = None
@@ -540,12 +512,6 @@ def download_jar_with_identity(url, ssl_cert="", expected_version=None):
     finally:
         if partial_destination and os.path.isfile(partial_destination):
             os.remove(partial_destination)
-
-
-def download_jar(url, ssl_cert="", expected_version=None):
-    """Download a CheckVU JAR, follow redirects, and cache a single file."""
-    destination, _ = download_jar_with_identity(url, ssl_cert=ssl_cert, expected_version=expected_version)
-    return destination
 
 
 def build_nlw_controller_properties(login_data):

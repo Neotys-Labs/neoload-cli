@@ -110,17 +110,12 @@ def cli(engine_jar, checkvu_version, java, user_path, play_think_time, as_code_s
         version=checkvu_version,
         ssl_cert=ssl_cert,
     )
-    logging.debug("Using CheckVU JAR at '%s' (version=%s, java=%s)",
-                  os.path.abspath(resolved_jar), jar_identity.version, jar_identity.java)
+    logging.debug("Using CheckVU JAR at '%s' (version=%s, java_major=%s)",
+                  os.path.abspath(resolved_jar), jar_identity.version, jar_identity.java_major)
 
-    java_executable, java_source = checkvu_runner.resolve_java_with_source(
+    java_executable = checkvu_runner.resolve_java(
         java_option=java,
-        required_major=jar_identity.java,
-    )
-    checkvu_runner.check_java_version(
-        java_executable,
-        required_major=jar_identity.java,
-        from_config=(java_source == "config"),
+        required_major=jar_identity.java_major,
     )
     checkvu_runner.verify_jar_signature(
         resolved_jar,
