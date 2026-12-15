@@ -1,5 +1,8 @@
+import io
+import json
 import logging
 import os
+import zipfile
 from unittest import mock
 
 import pytest
@@ -11,26 +14,45 @@ import neoload_cli_lib.schema_validation as schema_validation
 
 
 LINUX_JAR_NAME = "neoload-checkvu-cli-2026.3.0-linux.jar"
+LINUX_31_JAR_NAME = "neoload-checkvu-cli-2026.3.1-linux.jar"
+LINUX_40_JAR_NAME = "neoload-checkvu-cli-2026.4.0-linux.jar"
 MAC_ARM64_JAR_NAME = "neoload-checkvu-cli-2026.3.0-mac_arm64.jar"
 OLD_LINUX_JAR_NAME = "neoload-checkvu-cli-2026.2.0-linux.jar"
 FILES_TRICENTIS_DOWNLOAD_URL = (
     "https://files.tricentis.com/index.php/s/oMXsYfIeE6tKOx3/download"
 )
+DEFAULT_IDENTITY = checkvu_runner.JarIdentity("2026.3.0", 21, None)
 
 
 def _content_disposition(filename):
     return 'attachment; filename*=UTF-8\'\'{0}; filename="{0}"'.format(filename)
 
 
+def _make_jar_bytes(version_json=None, raw_version_json=None):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\n")
+        if raw_version_json is not None:
+            zf.writestr("version.json", raw_version_json)
+        elif version_json is not None:
+            zf.writestr("version.json", json.dumps(version_json))
+    return buf.getvalue()
+
+
+def _write_jar(path, version_json=None, raw_version_json=None):
+    path.write_bytes(_make_jar_bytes(version_json=version_json, raw_version_json=raw_version_json))
+    return path
+
+
 class FakeJarResponse:
-    def __init__(self, content=b"PK\x03\x04jar", filename=LINUX_JAR_NAME,
+    def __init__(self, content=None, filename=LINUX_JAR_NAME,
                  url=None, status_code=200):
-        self.content = content
+        self.content = _make_jar_bytes() if content is None else content
         self.status_code = status_code
         self.url = url or FILES_TRICENTIS_DOWNLOAD_URL
         self.headers = {
             "Content-Disposition": _content_disposition(filename),
-            "content-length": str(len(content)),
+            "content-length": str(len(self.content)),
         }
         self.iter_content_calls = 0
 
@@ -79,6 +101,7 @@ class TestCheckvuRunner:
             with pytest.raises(checkvu_runner.cli_exception.CliException) as err:
                 checkvu_runner.check_java_version("java")
         assert "requires Java 21" in str(err.value)
+        assert checkvu_runner.JAVA_CONFIG_HINT in str(err.value)
 
     def test_check_java_version_too_recent(self):
         completed = mock.Mock(stdout='openjdk version "25" 2025-09-16')
@@ -88,12 +111,23 @@ class TestCheckvuRunner:
         assert "requires Java 21" in str(err.value)
         assert "major version 25" in str(err.value)
 
+    def test_check_java_version_names_saved_config_path_when_unusable(self):
+        completed = mock.Mock(stdout='openjdk version "17.0.10" 2024-01-16 LTS')
+        with mock.patch('subprocess.run', return_value=completed):
+            with pytest.raises(checkvu_runner.cli_exception.CliException) as err:
+                checkvu_runner.check_java_version("/saved/jdk17/bin/java", required_major=25, from_config=True)
+        msg = str(err.value)
+        assert "checkvu.java.path" in msg
+        assert "not usable" in msg
+        assert "requires Java 25" in msg
+        assert checkvu_runner.JAVA_CONFIG_HINT in msg
+
     def test_check_java_version_ok(self):
         completed = mock.Mock(stdout='openjdk version "21.0.2" 2024-01-16')
         with mock.patch('subprocess.run', return_value=completed):
             assert checkvu_runner.check_java_version("java") == 21
 
-    def test_resolve_java_prefers_java_home_over_path(self, tmp_path, monkeypatch):
+    def test_resolve_java_prefers_option_then_config_then_java_home_then_path(self, tmp_path, monkeypatch):
         java_home_bin = tmp_path / "jdk-21" / "bin"
         java_home_bin.mkdir(parents=True)
         java_home_java = java_home_bin / ("java.exe" if os.name == "nt" else "java")
@@ -104,9 +138,70 @@ class TestCheckvuRunner:
         def which(cmd, *args, **kwargs):
             return "/jdk-25/bin/java" if cmd == "java" else real_which(cmd, *args, **kwargs)
 
-        with mock.patch.object(checkvu_runner.shutil, 'which', side_effect=which):
-            resolved = checkvu_runner.resolve_java()
+        with mock.patch.object(checkvu_runner.shutil, 'which', side_effect=which), \
+                mock.patch.object(checkvu_runner.config_global, 'get_non_empty_str', return_value="/cfg/java"), \
+                mock.patch.object(checkvu_runner, 'check_java_version', return_value=21) as check:
+            assert checkvu_runner.resolve_java("/opt/java", required_major=21) == "/opt/java"
+            check.assert_called_with("/opt/java", required_major=21, from_config=False)
+            assert checkvu_runner.resolve_java(required_major=21) == "/cfg/java"
+            check.assert_called_with("/cfg/java", required_major=21, from_config=True)
+
+        with mock.patch.object(checkvu_runner.shutil, 'which', side_effect=which), \
+                mock.patch.object(checkvu_runner.config_global, 'get_non_empty_str', return_value=None), \
+                mock.patch.object(checkvu_runner, 'check_java_version', return_value=21) as check:
+            resolved = checkvu_runner.resolve_java(required_major=21)
         assert os.path.normcase(resolved) == os.path.normcase(str(java_home_java))
+        check.assert_called_once_with(resolved, required_major=21, from_config=False)
+
+    def test_resolve_java_missing_names_required_major_and_config_command(self, monkeypatch):
+        monkeypatch.delenv("JAVA_HOME", raising=False)
+        with mock.patch.object(checkvu_runner.config_global, 'get_non_empty_str', return_value=None), \
+                mock.patch.object(checkvu_runner.shutil, 'which', return_value=None):
+            with pytest.raises(checkvu_runner.cli_exception.CliException) as err:
+                checkvu_runner.resolve_java(required_major=25)
+        msg = str(err.value)
+        assert "Java 25" in msg
+        assert checkvu_runner.JAVA_CONFIG_HINT in msg
+
+    def test_read_jar_identity_reads_valid_version_json(self, tmp_path):
+        jar = _write_jar(tmp_path / "checkvu.jar",
+                         version_json={"version": "2026.3.1", "build": "12345", "java_major": 21})
+        assert checkvu_runner.read_jar_identity(str(jar)) == checkvu_runner.JarIdentity("2026.3.1", 21, "12345")
+
+    def test_read_jar_identity_allows_absent_build(self, tmp_path):
+        jar = _write_jar(tmp_path / "checkvu.jar", version_json={"version": "2026.4.0", "java_major": 25})
+        assert checkvu_runner.read_jar_identity(str(jar)) == checkvu_runner.JarIdentity("2026.4.0", 25, None)
+
+    def test_read_jar_identity_falls_back_when_file_is_absent(self, tmp_path):
+        jar = _write_jar(tmp_path / "legacy.jar")
+        assert checkvu_runner.read_jar_identity(str(jar)) == checkvu_runner.JarIdentity("2026.3.0", 21, None)
+
+    @pytest.mark.parametrize("raw", [
+        "{not json",
+        "[]",
+        json.dumps({"java_major": 21}),
+        json.dumps({"version": "2026.3.1"}),
+        json.dumps({"version": "2026.3.1", "java_major": True}),
+        json.dumps({"version": "2026.3.1", "java_major": "21"}),
+    ])
+    def test_read_jar_identity_rejects_invalid_version_json(self, tmp_path, raw):
+        jar = _write_jar(tmp_path / "bad.jar", raw_version_json=raw)
+        with pytest.raises(checkvu_runner.cli_exception.CliException) as err:
+            checkvu_runner.read_jar_identity(str(jar))
+        assert "version.json" in str(err.value)
+
+    def test_build_list_versions_url(self):
+        assert checkvu_runner.build_list_versions_url() == (
+            "https://www.neotys.com/redirect/redirect.php?product=checkvu&target=list-versions"
+        )
+
+    def test_resolve_catalog_version(self):
+        versions = ["2026.3.0", "2026.3.2", "2026.3.10", "2026.4.0"]
+        assert checkvu_runner.resolve_catalog_version("latest", "2026.3.10", versions) == "2026.3.10"
+        assert checkvu_runner.resolve_catalog_version("2026.3", "2026.3.10", versions) == "2026.3.10"
+        assert checkvu_runner.resolve_catalog_version("2026.3.0", "2026.3.10", versions) == "2026.3.0"
+        assert checkvu_runner.resolve_catalog_version("2026.4", "2026.3.10", versions) == "2026.4.0"
+        assert checkvu_runner.resolve_catalog_version("2025.1", "2026.3.10", versions) is None
 
     def test_build_command(self):
         command = checkvu_runner.build_command("java", "checkvu.jar", "p.yaml",
@@ -235,7 +330,6 @@ class TestCheckvuRunner:
         assert command == _java_jar("checkvu.jar", "--output", "/tmp/checkvu-out", "p.yaml")
 
     def test_build_command_pins_jvm_options(self):
-        # Pins the literal values: _java_jar derives from the constant, so it cannot catch a change to it.
         command = checkvu_runner.build_command("java", "checkvu.jar", "p.yaml")
         assert command[:7] == [
             "java", "-XX:TieredStopAtLevel=1", "-Xms256m", "-Xmx512m", "-XX:+UseSerialGC",
@@ -249,7 +343,8 @@ class TestCheckvuRunner:
             recorded['env'] = kwargs.get('env')
             return mock.Mock(returncode=0)
 
-        with mock.patch.dict(os.environ, {"JAVA_TOOL_OPTIONS": "-Xmx4g"}),                 mock.patch('subprocess.run', side_effect=fake_run):
+        with mock.patch.dict(os.environ, {"JAVA_TOOL_OPTIONS": "-Xmx4g"}), \
+                mock.patch('subprocess.run', side_effect=fake_run):
             assert checkvu_runner.run_checkvu(_java_jar("checkvu.jar", "p.yaml")) == 0
         assert recorded['env']["JAVA_TOOL_OPTIONS"] == ""
 
@@ -301,14 +396,6 @@ class TestCheckvuRunner:
             assert "os={0}".format(os_name) in url
             assert "version=latest" in url
             assert "format=jar" in url
-            assert "neoload-version" not in url
-            assert "checkvu-version" not in url
-
-    def test_version_from_filename(self):
-        assert checkvu_runner.version_from_filename(LINUX_JAR_NAME) == "2026.3.0"
-        assert checkvu_runner.version_from_filename(MAC_ARM64_JAR_NAME) == "2026.3.0"
-        assert checkvu_runner.version_from_filename("checkvu_2026_3_0_linux.jar") == "2026.3.0"
-        assert checkvu_runner.version_from_filename("neoload-checkvu-cli.jar") is None
 
     def test_filename_from_response_content_disposition(self):
         response = mock.Mock(
@@ -324,81 +411,216 @@ class TestCheckvuRunner:
         )
         assert checkvu_runner.filename_from_response(response) == checkvu_runner.FALLBACK_JAR_NAME
 
-    def test_resolve_jar_uses_explicit_local_path(self, tmp_path, signature_checked):
-        jar = tmp_path / "checkvu.jar"
-        jar.write_text("x")
-        with mock.patch.object(checkvu_runner, "download_jar") as dl:
-            assert checkvu_runner.resolve_jar(engine_jar=str(jar)) == str(jar)
+    def test_select_jar_uses_explicit_local_path_without_version_resolution(self, tmp_path):
+        jar = _write_jar(tmp_path / "checkvu.jar", version_json={"version": "2026.3.1", "java_major": 21})
+        with mock.patch.object(checkvu_runner, "fetch_version_catalog") as fetch, \
+                mock.patch.object(checkvu_runner, "download_jar_with_identity") as dl:
+            path, identity = checkvu_runner.select_jar(engine_jar=str(jar))
+        assert path == str(jar)
+        assert identity.version == "2026.3.1"
+        fetch.assert_not_called()
         dl.assert_not_called()
 
-    def test_resolve_jar_explicit_local_path_missing_fails(self, tmp_path):
+    def test_select_jar_explicit_local_path_missing_fails(self, tmp_path):
         missing = tmp_path / "missing.jar"
         with pytest.raises(checkvu_runner.cli_exception.CliException) as err:
-            checkvu_runner.resolve_jar(engine_jar=str(missing))
+            checkvu_runner.select_jar(engine_jar=str(missing))
         assert "not found" in str(err.value)
 
-    def test_resolve_jar_downloads_explicit_url(self, tmp_path, signature_checked):
-        with mock.patch.object(checkvu_runner, "download_jar", return_value="downloaded.jar") as dl:
-            result = checkvu_runner.resolve_jar(engine_jar="https://example.com/checkvu.jar")
-        assert result == "downloaded.jar"
-        dl.assert_called_once_with("https://example.com/checkvu.jar", "")
+    def test_select_jar_downloads_explicit_url(self):
+        with mock.patch.object(checkvu_runner, "download_jar_with_identity",
+                               return_value=("downloaded.jar", DEFAULT_IDENTITY)) as dl:
+            path, identity = checkvu_runner.select_jar(engine_jar="https://example.com/checkvu.jar")
+        assert path == "downloaded.jar"
+        assert identity == DEFAULT_IDENTITY
+        dl.assert_called_once_with("https://example.com/checkvu.jar", ssl_cert="")
 
-    def test_resolve_jar_uses_redirect_for_latest_when_nothing_cached(self, tmp_path, signature_checked):
-        redirect = checkvu_runner.build_redirect_url("linux")
-        with mock.patch.object(checkvu_runner, "detect_os", return_value="linux"), \
+    def test_select_jar_unconfigured_empty_cache_stops_and_suggests_config(self):
+        with mock.patch.object(checkvu_runner.config_global, "get_non_empty_str", return_value=None), \
                 mock.patch.object(checkvu_runner, "get_cached_jar_path", return_value=None), \
-                mock.patch.object(checkvu_runner, "download_jar", return_value="downloaded.jar") as dl:
-            result = checkvu_runner.resolve_jar()
-        assert result == "downloaded.jar"
-        dl.assert_called_once_with(redirect, "")
-
-    def test_resolve_jar_reuses_cache_without_a_network_call(self, tmp_path, signature_checked):
-        cached = tmp_path / LINUX_JAR_NAME
-        cached.write_bytes(b"PK\x03\x04cached")
-        with mock.patch.object(checkvu_runner, "get_cached_jar_path", return_value=str(cached)), \
-                mock.patch.object(checkvu_runner, "download_jar") as dl:
-            result = checkvu_runner.resolve_jar()
-        assert result == str(cached)
+                mock.patch.object(checkvu_runner, "fetch_version_catalog",
+                                  return_value=("2026.3.1", ["2026.3.0", "2026.3.1"])), \
+                mock.patch.object(checkvu_runner, "download_jar_with_identity") as dl:
+            with pytest.raises(checkvu_runner.cli_exception.CliException) as err:
+                checkvu_runner.select_jar()
+        msg = str(err.value)
+        assert "neoload config set checkvu.version=2026.3" in msg
+        assert "checkvu.version=latest" in msg
         dl.assert_not_called()
 
-    def test_resolve_jar_download_failure_mentions_the_jar_option(self, tmp_path):
-        with mock.patch.object(checkvu_runner, "get_cached_jar_path", return_value=None), \
-                mock.patch.object(checkvu_runner, "download_jar",
+    def test_select_jar_unconfigured_empty_cache_offline_suggests_2026_3_or_latest(self):
+        with mock.patch.object(checkvu_runner.config_global, "get_non_empty_str", return_value=None), \
+                mock.patch.object(checkvu_runner, "get_cached_jar_path", return_value=None), \
+                mock.patch.object(checkvu_runner, "fetch_version_catalog",
+                                  side_effect=checkvu_runner.cli_exception.CliException("offline")):
+            with pytest.raises(checkvu_runner.cli_exception.CliException) as err:
+                checkvu_runner.select_jar()
+        msg = str(err.value)
+        assert "2026.3" in msg
+        assert "latest" in msg
+
+    def test_select_jar_unconfigured_with_cached_jar_warns_and_reuses_offline(self, tmp_path, capsys):
+        cached = _write_jar(tmp_path / LINUX_JAR_NAME)  # legacy JAR without version.json -> 2026.3.0
+        with mock.patch.object(checkvu_runner.config_global, "get_non_empty_str", return_value=None), \
+                mock.patch.object(checkvu_runner, "get_cached_jar_path", return_value=str(cached)), \
+                mock.patch.object(checkvu_runner, "fetch_version_catalog") as fetch, \
+                mock.patch.object(checkvu_runner, "download_jar_with_identity") as dl:
+            path, identity = checkvu_runner.select_jar()
+        assert path == str(cached)
+        assert identity == DEFAULT_IDENTITY
+        fetch.assert_not_called()
+        dl.assert_not_called()
+        stderr = capsys.readouterr().err
+        assert "WARNING" in stderr
+        assert "neoload config set checkvu.version=2026.3" in stderr
+        assert "neoload config set checkvu.version=latest" in stderr
+
+    def test_select_jar_exact_version_stays_offline_when_cached(self, tmp_path):
+        cached = _write_jar(tmp_path / LINUX_JAR_NAME)  # no version.json -> 2026.3.0
+        with mock.patch.object(checkvu_runner.config_global, "get_non_empty_str", return_value="2026.3.0"), \
+                mock.patch.object(checkvu_runner, "get_cached_jar_path", return_value=str(cached)), \
+                mock.patch.object(checkvu_runner, "fetch_version_catalog") as fetch, \
+                mock.patch.object(checkvu_runner, "download_jar_with_identity") as dl:
+            path, identity = checkvu_runner.select_jar()
+        assert path == str(cached)
+        assert identity.version == "2026.3.0"
+        fetch.assert_not_called()
+        dl.assert_not_called()
+
+    def test_select_jar_release_line_downloads_newer_fix(self, tmp_path):
+        cached = _write_jar(tmp_path / LINUX_JAR_NAME)  # 2026.3.0
+        expected_url = checkvu_runner.build_redirect_url("linux", version="2026.3.1")
+        new_identity = checkvu_runner.JarIdentity("2026.3.1", 21, "42")
+        with mock.patch.object(checkvu_runner.config_global, "get_non_empty_str", return_value="2026.3"), \
+                mock.patch.object(checkvu_runner, "get_cached_jar_path", return_value=str(cached)), \
+                mock.patch.object(checkvu_runner, "detect_os", return_value="linux"), \
+                mock.patch.object(checkvu_runner, "fetch_version_catalog",
+                                  return_value=("2026.3.1", ["2026.3.0", "2026.3.1"])), \
+                mock.patch.object(checkvu_runner, "download_jar_with_identity",
+                                  return_value=(str(tmp_path / LINUX_31_JAR_NAME), new_identity)) as dl:
+            path, identity = checkvu_runner.select_jar()
+        assert path == str(tmp_path / LINUX_31_JAR_NAME)
+        assert identity == new_identity
+        dl.assert_called_once_with(expected_url, ssl_cert="", expected_version="2026.3.1")
+
+    def test_select_jar_latest_follows_pointer_across_releases(self, tmp_path):
+        cached = _write_jar(tmp_path / LINUX_31_JAR_NAME, version_json={"version": "2026.3.1", "java_major": 21})
+        expected_url = checkvu_runner.build_redirect_url("linux", version="2026.4.0")
+        new_identity = checkvu_runner.JarIdentity("2026.4.0", 25, "99")
+        with mock.patch.object(checkvu_runner.config_global, "get_non_empty_str", return_value="latest"), \
+                mock.patch.object(checkvu_runner, "get_cached_jar_path", return_value=str(cached)), \
+                mock.patch.object(checkvu_runner, "detect_os", return_value="linux"), \
+                mock.patch.object(checkvu_runner, "fetch_version_catalog",
+                                  return_value=("2026.4.0", ["2026.3.0", "2026.3.1", "2026.4.0"])), \
+                mock.patch.object(checkvu_runner, "download_jar_with_identity",
+                                  return_value=(str(tmp_path / LINUX_40_JAR_NAME), new_identity)) as dl:
+            path, identity = checkvu_runner.select_jar()
+        assert path == str(tmp_path / LINUX_40_JAR_NAME)
+        assert identity == new_identity
+        dl.assert_called_once_with(expected_url, ssl_cert="", expected_version="2026.4.0")
+
+    def test_select_jar_unknown_version_stops_without_running_cached_jar(self, tmp_path):
+        cached = _write_jar(tmp_path / LINUX_JAR_NAME)
+        with mock.patch.object(checkvu_runner.config_global, "get_non_empty_str", return_value="2025.1"), \
+                mock.patch.object(checkvu_runner, "get_cached_jar_path", return_value=str(cached)), \
+                mock.patch.object(checkvu_runner, "fetch_version_catalog",
+                                  return_value=("2026.3.0", ["2026.3.0"])):
+            with pytest.raises(checkvu_runner.cli_exception.CliException) as err:
+                checkvu_runner.select_jar()
+        msg = str(err.value)
+        assert "2025.1" in msg
+        assert "2026.3.0" in msg
+        assert "neoload config set checkvu.version=2026.3" in msg
+
+    def test_select_jar_offline_with_cached_jar_prints_error_and_continues(self, tmp_path, capsys):
+        cached = _write_jar(tmp_path / LINUX_JAR_NAME)
+        with mock.patch.object(checkvu_runner.config_global, "get_non_empty_str", return_value="2026.3"), \
+                mock.patch.object(checkvu_runner, "get_cached_jar_path", return_value=str(cached)), \
+                mock.patch.object(checkvu_runner, "fetch_version_catalog",
+                                  side_effect=checkvu_runner.cli_exception.CliException("network down")):
+            path, identity = checkvu_runner.select_jar()
+        assert path == str(cached)
+        assert identity.version == "2026.3.0"
+        assert "ERROR" in capsys.readouterr().err
+
+    def test_select_jar_download_failure_without_cache_mentions_jar_option(self):
+        with mock.patch.object(checkvu_runner.config_global, "get_non_empty_str", return_value="2026.3"), \
+                mock.patch.object(checkvu_runner, "get_cached_jar_path", return_value=None), \
+                mock.patch.object(checkvu_runner, "detect_os", return_value="linux"), \
+                mock.patch.object(checkvu_runner, "fetch_version_catalog",
+                                  return_value=("2026.3.0", ["2026.3.0"])), \
+                mock.patch.object(checkvu_runner, "download_jar_with_identity",
                                   side_effect=checkvu_runner.cli_exception.CliException(
                                       "Failed to download the CheckVU JAR from 'https://...': 403")):
             with pytest.raises(checkvu_runner.cli_exception.CliException) as err:
-                checkvu_runner.resolve_jar()
+                checkvu_runner.select_jar()
         assert "--jar" in str(err.value)
 
-    def test_cache_keeps_only_latest_jar(self, tmp_path):
-        old = tmp_path / OLD_LINUX_JAR_NAME
-        old.write_bytes(b"PK\x03\x04old")
-        response = FakeJarResponse(filename=LINUX_JAR_NAME, content=b"PK\x03\x04new")
+    def test_cache_keeps_only_one_jar(self, tmp_path):
+        old = _write_jar(tmp_path / OLD_LINUX_JAR_NAME)
+        new_bytes = _make_jar_bytes(version_json={"version": "2026.3.1", "java_major": 21})
+        response = FakeJarResponse(filename=LINUX_31_JAR_NAME, content=new_bytes)
         with mock.patch.object(checkvu_runner, "get_cache_dir", return_value=str(tmp_path)), \
                 mock.patch.object(checkvu_runner.requests, "get", return_value=response):
-            result = checkvu_runner.download_jar("https://www.neotys.com/redirect/redirect.php?os=linux")
-        assert result == str(tmp_path / LINUX_JAR_NAME)
+            result, identity = checkvu_runner.download_jar_with_identity(
+                "https://www.neotys.com/redirect/redirect.php?os=linux", expected_version="2026.3.1")
+        assert result == str(tmp_path / LINUX_31_JAR_NAME)
+        assert identity.version == "2026.3.1"
         assert not old.exists()
-        assert (tmp_path / LINUX_JAR_NAME).read_bytes() == b"PK\x03\x04new"
-        assert [p.name for p in tmp_path.glob("*.jar")] == [LINUX_JAR_NAME]
+        assert [p.name for p in tmp_path.glob("*.jar")] == [LINUX_31_JAR_NAME]
 
-    def test_cache_reuses_same_filename_without_redownload(self, tmp_path):
-        cached = tmp_path / LINUX_JAR_NAME
-        cached.write_bytes(b"PK\x03\x04cached")
-        response = FakeJarResponse(filename=LINUX_JAR_NAME, content=b"PK\x03\x04new")
+    def test_download_version_mismatch_logs_error_and_continues(self, tmp_path, capsys):
+        old = _write_jar(tmp_path / LINUX_JAR_NAME)
+        wrong_bytes = _make_jar_bytes(version_json={"version": "2026.3.0", "java_major": 21})
+        response = FakeJarResponse(filename=LINUX_31_JAR_NAME, content=wrong_bytes)
         with mock.patch.object(checkvu_runner, "get_cache_dir", return_value=str(tmp_path)), \
                 mock.patch.object(checkvu_runner.requests, "get", return_value=response):
-            result = checkvu_runner.download_jar("https://www.neotys.com/redirect/redirect.php?os=linux")
-        assert result == str(cached)
-        assert cached.read_bytes() == b"PK\x03\x04cached"
-        assert response.iter_content_calls == 0
+            result, identity = checkvu_runner.download_jar_with_identity(
+                "https://www.neotys.com/redirect/redirect.php?os=linux", expected_version="2026.3.1")
+        stderr = capsys.readouterr().err
+        assert "ERROR" in stderr
+        assert "2026.3.0" in stderr
+        assert "2026.3.1" in stderr
+        assert "should never happen" in stderr
+        assert result == str(tmp_path / LINUX_31_JAR_NAME)
+        assert identity.version == "2026.3.0"
+        assert not old.exists()
+        assert [p.name for p in tmp_path.glob("*.jar")] == [LINUX_31_JAR_NAME]
+
+    def test_download_missing_version_json_logs_error_on_version_mismatch(self, tmp_path, capsys):
+        legacy_bytes = _make_jar_bytes()  # no version.json -> 2026.3.0
+        response = FakeJarResponse(filename=LINUX_31_JAR_NAME, content=legacy_bytes)
+        with mock.patch.object(checkvu_runner, "get_cache_dir", return_value=str(tmp_path)), \
+                mock.patch.object(checkvu_runner.requests, "get", return_value=response):
+            result, identity = checkvu_runner.download_jar_with_identity(
+                "https://www.neotys.com/redirect/redirect.php?os=linux", expected_version="2026.3.1")
+        stderr = capsys.readouterr().err
+        assert "ERROR" in stderr
+        assert "2026.3.0" in stderr
+        assert "2026.3.1" in stderr
+        assert result == str(tmp_path / LINUX_31_JAR_NAME)
+        assert identity.version == "2026.3.0"
+
+    def test_download_invalid_version_json_keeps_previous_cached_jar(self, tmp_path):
+        old = _write_jar(tmp_path / LINUX_JAR_NAME)
+        bad_bytes = _make_jar_bytes(raw_version_json="{broken")
+        response = FakeJarResponse(filename=LINUX_31_JAR_NAME, content=bad_bytes)
+        with mock.patch.object(checkvu_runner, "get_cache_dir", return_value=str(tmp_path)), \
+                mock.patch.object(checkvu_runner.requests, "get", return_value=response):
+            with pytest.raises(checkvu_runner.cli_exception.CliException) as err:
+                checkvu_runner.download_jar_with_identity(
+                    "https://www.neotys.com/redirect/redirect.php?os=linux", expected_version="2026.3.1")
+        assert "version.json" in str(err.value)
+        assert old.exists()
+        assert [p.name for p in tmp_path.glob("*.jar")] == [LINUX_JAR_NAME]
 
     def test_download_rejects_non_jar_payload(self, tmp_path):
         response = FakeJarResponse(filename=LINUX_JAR_NAME, content=b"<html>nope</html>")
         with mock.patch.object(checkvu_runner, "get_cache_dir", return_value=str(tmp_path)), \
                 mock.patch.object(checkvu_runner.requests, "get", return_value=response):
             with pytest.raises(checkvu_runner.cli_exception.CliException) as err:
-                checkvu_runner.download_jar("https://www.neotys.com/redirect/redirect.php?os=linux")
+                checkvu_runner.download_jar_with_identity(
+                    "https://www.neotys.com/redirect/redirect.php?os=linux")
         assert "did not return a JAR" in str(err.value)
         assert list(tmp_path.glob("*.jar")) == []
 
@@ -419,19 +641,17 @@ class TestCheckvuRunner:
         with mock.patch.object(checkvu_runner, "get_cache_dir", return_value=str(tmp_path)), \
                 mock.patch.object(checkvu_runner.requests, "get", side_effect=fake_get), \
                 mock.patch("builtins.print", side_effect=fake_print):
-            checkvu_runner.download_jar(url)
+            checkvu_runner.download_jar_with_identity(url)
         assert call_order[:2] == ["print", "get"]
 
-    def test_resolve_jar_verifies_the_jar_it_resolved(self, tmp_path, signature_checked):
-        jar = tmp_path / "checkvu.jar"
-        jar.write_text("x")
-        checkvu_runner.resolve_jar(engine_jar=str(jar), java_executable="java")
+    def test_verify_jar_signature_checks_when_enabled(self, tmp_path, signature_checked):
+        jar = _write_jar(tmp_path / "checkvu.jar")
+        checkvu_runner.verify_jar_signature(str(jar), "java", verify_signature=True)
         signature_checked.assert_called_once_with(str(jar), "java")
 
-    def test_resolve_jar_can_be_told_not_to_verify(self, tmp_path, signature_checked):
-        jar = tmp_path / "checkvu.jar"
-        jar.write_text("x")
-        checkvu_runner.resolve_jar(engine_jar=str(jar), verify_signature=False)
+    def test_verify_jar_signature_skips_when_disabled(self, tmp_path, signature_checked):
+        jar = _write_jar(tmp_path / "checkvu.jar")
+        checkvu_runner.verify_jar_signature(str(jar), "java", verify_signature=False)
         signature_checked.assert_not_called()
 
 
@@ -452,10 +672,12 @@ class TestCheckvuCommand:
         runner = CliRunner()
         project = self._yaml_file(tmp_path)
         with mock.patch.object(schema_validation, 'validate_path', return_value='Yaml file is valid.'), \
-                mock.patch.object(checkvu_runner, 'resolve_java', return_value="java"), \
-                mock.patch.object(checkvu_runner, 'check_java_version', return_value=21), \
+                mock.patch.object(checkvu_runner.config_global, 'get_non_empty_str', return_value="2026.3"), \
                 mock.patch.object(checkvu_runner, 'get_cached_jar_path', return_value=None), \
-                mock.patch.object(checkvu_runner, 'download_jar',
+                mock.patch.object(checkvu_runner, 'detect_os', return_value="linux"), \
+                mock.patch.object(checkvu_runner, 'fetch_version_catalog',
+                                  return_value=("2026.3.0", ["2026.3.0"])), \
+                mock.patch.object(checkvu_runner, 'download_jar_with_identity',
                                   side_effect=checkvu_runner.cli_exception.CliException(
                                       "Failed to download the CheckVU JAR")):
             result = runner.invoke(checkvu, [project])
@@ -463,25 +685,28 @@ class TestCheckvuCommand:
         assert "Failed to download the CheckVU JAR" in result.output
         assert "--jar" in result.output
 
-    def test_old_java_fails_before_run(self, tmp_path):
+    def test_jar_is_selected_before_java_check_and_signature(self, tmp_path, signature_checked):
         runner = CliRunner()
         project = self._yaml_file(tmp_path)
-        completed = mock.Mock(stdout='openjdk version "17.0.10" 2024-01-16 LTS')
+        jar = _write_jar(tmp_path / "checkvu.jar", version_json={"version": "2026.4.0", "java_major": 25})
+        completed = mock.Mock(stdout='openjdk version "21.0.2" 2024-01-16')
         with mock.patch.object(schema_validation, 'validate_path', return_value='Yaml file is valid.'), \
-                mock.patch.object(checkvu_runner, 'resolve_java', return_value="java"), \
-                mock.patch('subprocess.run', return_value=completed) as run_mock, \
-                mock.patch.object(checkvu_runner, 'download_jar') as dl:
-            result = runner.invoke(checkvu, [project, "--jar", "x.jar"])
+                mock.patch.object(checkvu_runner, 'select_jar',
+                                  return_value=(str(jar), checkvu_runner.JarIdentity("2026.4.0", 25, None))) as sel, \
+                mock.patch.object(checkvu_runner, '_find_java_executable', return_value=("java", False)), \
+                mock.patch('subprocess.run', return_value=completed) as run_mock:
+            result = runner.invoke(checkvu, [project, "--version", "2026.4"])
         assert result.exit_code == 1
-        assert "requires Java 21" in result.output
+        assert "requires Java 25" in result.output
+        assert checkvu_runner.JAVA_CONFIG_HINT in result.output
+        sel.assert_called_once_with(engine_jar=None, version="2026.4", ssl_cert="")
         assert run_mock.call_count == 1
-        dl.assert_not_called()
+        signature_checked.assert_not_called()
 
     def test_jar_option_skips_download(self, tmp_path, signature_checked):
         runner = CliRunner()
         project = self._yaml_file(tmp_path)
-        jar = tmp_path / "patched.jar"
-        jar.write_text("x")
+        jar = _write_jar(tmp_path / "patched.jar")
         recorded = {}
 
         def fake_run(command, *args, **kwargs):
@@ -490,15 +715,15 @@ class TestCheckvuCommand:
 
         with mock.patch.object(schema_validation, 'validate_path', return_value='Yaml file is valid.'), \
                 mock.patch.object(checkvu_runner, 'resolve_java', return_value="java"), \
-                mock.patch.object(checkvu_runner, 'check_java_version', return_value=21), \
-                mock.patch.object(checkvu_runner, 'download_jar') as dl, \
+                mock.patch.object(checkvu_runner, 'download_jar_with_identity') as dl, \
                 mock.patch('subprocess.run', side_effect=fake_run):
             result = runner.invoke(checkvu, [project, "--jar", str(jar)])
         assert result.exit_code == 0
         dl.assert_not_called()
+        signature_checked.assert_called_once_with(str(jar), "java")
         assert recorded['command'] == _java_jar(str(jar), project)
 
-    def test_argv_assembly_and_exit_code(self, tmp_path):
+    def test_argv_assembly_and_exit_code(self, tmp_path, signature_checked):
         runner = CliRunner()
         project = self._yaml_file(tmp_path)
         recorded = {}
@@ -508,15 +733,14 @@ class TestCheckvuCommand:
             return mock.Mock(returncode=0)
 
         with mock.patch.object(schema_validation, 'validate_path', return_value='Yaml file is valid.'), \
+                mock.patch.object(checkvu_runner, 'select_jar', return_value=("checkvu.jar", DEFAULT_IDENTITY)), \
                 mock.patch.object(checkvu_runner, 'resolve_java', return_value="java"), \
-                mock.patch.object(checkvu_runner, 'check_java_version', return_value=21), \
-                mock.patch.object(checkvu_runner, 'resolve_jar', return_value="checkvu.jar"), \
                 mock.patch('subprocess.run', side_effect=fake_run):
             result = runner.invoke(checkvu, [project])
         assert result.exit_code == 0
         assert recorded['command'] == _java_jar("checkvu.jar", project)
 
-    def test_saved_saas_login_is_forwarded_in_temporary_controller_properties(self, tmp_path):
+    def test_saved_saas_login_is_forwarded_in_temporary_controller_properties(self, tmp_path, signature_checked):
         runner = CliRunner()
         project = self._yaml_file(tmp_path)
         login_data = mock.Mock()
@@ -533,9 +757,8 @@ class TestCheckvuCommand:
             return mock.Mock(returncode=0)
 
         with mock.patch.object(schema_validation, 'validate_path', return_value='Yaml file is valid.'), \
+                mock.patch.object(checkvu_runner, 'select_jar', return_value=("checkvu.jar", DEFAULT_IDENTITY)), \
                 mock.patch.object(checkvu_runner, 'resolve_java', return_value="java"), \
-                mock.patch.object(checkvu_runner, 'check_java_version', return_value=21), \
-                mock.patch.object(checkvu_runner, 'resolve_jar', return_value="checkvu.jar"), \
                 mock.patch.object(checkvu_runner.user_data, 'get_user_data',
                                   return_value=login_data), \
                 mock.patch('subprocess.run', side_effect=fake_run):
@@ -550,14 +773,13 @@ class TestCheckvuCommand:
         assert "secret-token" not in " ".join(recorded['command'])
         assert not os.path.exists(recorded['properties_path'])
 
-    def test_debug_logs_the_resolved_jar_path(self, tmp_path, caplog):
+    def test_debug_logs_the_resolved_jar_path(self, tmp_path, caplog, signature_checked):
         runner = CliRunner()
         project = self._yaml_file(tmp_path)
         jar = os.path.abspath("checkvu.jar")
         with mock.patch.object(schema_validation, 'validate_path', return_value='Yaml file is valid.'), \
+                mock.patch.object(checkvu_runner, 'select_jar', return_value=("checkvu.jar", DEFAULT_IDENTITY)), \
                 mock.patch.object(checkvu_runner, 'resolve_java', return_value="java"), \
-                mock.patch.object(checkvu_runner, 'check_java_version', return_value=21), \
-                mock.patch.object(checkvu_runner, 'resolve_jar', return_value="checkvu.jar"), \
                 mock.patch('subprocess.run', return_value=mock.Mock(returncode=0)), \
                 caplog.at_level(logging.DEBUG):
             result = runner.invoke(checkvu, [project])
@@ -565,7 +787,7 @@ class TestCheckvuCommand:
         assert any("Using CheckVU JAR at '{0}'".format(jar) in rec.getMessage()
                    for rec in caplog.records)
 
-    def test_play_think_time_is_forwarded(self, tmp_path):
+    def test_play_think_time_is_forwarded(self, tmp_path, signature_checked):
         runner = CliRunner()
         project = self._yaml_file(tmp_path)
         recorded = {}
@@ -575,46 +797,42 @@ class TestCheckvuCommand:
             return mock.Mock(returncode=0)
 
         with mock.patch.object(schema_validation, 'validate_path', return_value='Yaml file is valid.'), \
+                mock.patch.object(checkvu_runner, 'select_jar', return_value=("checkvu.jar", DEFAULT_IDENTITY)), \
                 mock.patch.object(checkvu_runner, 'resolve_java', return_value="java"), \
-                mock.patch.object(checkvu_runner, 'check_java_version', return_value=21), \
-                mock.patch.object(checkvu_runner, 'resolve_jar', return_value="checkvu.jar"), \
                 mock.patch('subprocess.run', side_effect=fake_run):
             result = runner.invoke(checkvu, [project, "--play-think-time"])
         assert result.exit_code == 0
         assert recorded['command'] == _java_jar("checkvu.jar", "--play-think-time", project)
 
-    def test_nonzero_exit_code(self, tmp_path):
+    def test_nonzero_exit_code(self, tmp_path, signature_checked):
         runner = CliRunner()
         project = self._yaml_file(tmp_path)
         with mock.patch.object(schema_validation, 'validate_path', return_value='Yaml file is valid.'), \
+                mock.patch.object(checkvu_runner, 'select_jar', return_value=("checkvu.jar", DEFAULT_IDENTITY)), \
                 mock.patch.object(checkvu_runner, 'resolve_java', return_value="java"), \
-                mock.patch.object(checkvu_runner, 'check_java_version', return_value=21), \
-                mock.patch.object(checkvu_runner, 'resolve_jar', return_value="checkvu.jar"), \
                 mock.patch('subprocess.run', return_value=mock.Mock(returncode=3)):
             result = runner.invoke(checkvu, [project])
         assert result.exit_code == 3
 
     @pytest.mark.datafiles('tests/neoload_projects/example_1/default.yaml')
-    def test_validates_yaml_before_run(self, datafiles):
+    def test_validates_yaml_before_run(self, datafiles, signature_checked):
         runner = CliRunner()
         project = str(datafiles / 'default.yaml')
         with mock.patch.object(schema_validation, 'validate_path', return_value='Yaml file is valid.') as vp, \
+                mock.patch.object(checkvu_runner, 'select_jar', return_value=("checkvu.jar", DEFAULT_IDENTITY)), \
                 mock.patch.object(checkvu_runner, 'resolve_java', return_value="java"), \
-                mock.patch.object(checkvu_runner, 'check_java_version', return_value=21), \
-                mock.patch.object(checkvu_runner, 'resolve_jar', return_value="checkvu.jar"), \
                 mock.patch('subprocess.run', return_value=mock.Mock(returncode=0)):
             result = runner.invoke(checkvu, [project])
         assert result.exit_code == 0
         vp.assert_called_once()
 
     @pytest.mark.datafiles('tests/neoload_projects/example_1/default.yaml')
-    def test_as_code_schema_overrides_default_schema(self, datafiles):
+    def test_as_code_schema_overrides_default_schema(self, datafiles, signature_checked):
         runner = CliRunner()
         project = str(datafiles / 'default.yaml')
         with mock.patch.object(schema_validation, 'validate_path', return_value='Yaml file is valid.') as vp, \
+                mock.patch.object(checkvu_runner, 'select_jar', return_value=("checkvu.jar", DEFAULT_IDENTITY)), \
                 mock.patch.object(checkvu_runner, 'resolve_java', return_value="java"), \
-                mock.patch.object(checkvu_runner, 'check_java_version', return_value=21), \
-                mock.patch.object(checkvu_runner, 'resolve_jar', return_value="checkvu.jar"), \
                 mock.patch('subprocess.run', return_value=mock.Mock(returncode=0)):
             result = runner.invoke(checkvu, [project, "-s", "https://custom.example/schema.json"])
         assert result.exit_code == 0
