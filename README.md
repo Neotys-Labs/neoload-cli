@@ -19,7 +19,7 @@ For developers, DevOps and performance engineers.
 
 ## What's new in 2026.3
 
-NeoLoad CLI 2026.3 is the design release: write the test as YAML, prove it on your machine with one virtual user (`neoload checkvu`), then run that same file at scale on NeoLoad Web. An AI agent can build the test for you with the [design workspace](https://files.tricentis.com/index.php/s/S4K1s9b08Nl1ZnG/download), opened in Claude Code or Cursor.
+NeoLoad CLI 2026.3 is the design release: write the test as YAML, prove it on your machine with one virtual user (`neoload checkvu`), then run that same file at scale on NeoLoad Web. An AI agent can build the test for you with the [design workspace](https://support-hub.tricentis.com/downloads.do?number=DOW0010285), opened in Claude Code or Cursor.
 
 ## Installation
 
@@ -33,7 +33,7 @@ NOTE: if you receive SSL download errors when running the command above, install
 
 ## TL;DR ... How
 - **Local design loop**
-Download the [design workspace from the Tricentis Support Hub](https://files.tricentis.com/index.php/s/S4K1s9b08Nl1ZnG/download), then set up Python, Java, and the editor or AI workspace.
+Download the [design workspace from the Tricentis Support Hub](https://support-hub.tricentis.com/downloads.do?number=DOW0010285), then set up Python, Java, and the editor or AI workspace.
 
 - **CI/CD run**
 ```

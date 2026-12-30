@@ -31,3 +31,28 @@ def test_config_basic():
 
     os.unlink(__config_file)
 
+
+def test_config_keeps_checkvu_version_and_java_path_as_strings():
+    if os.path.exists(__config_file):
+        os.unlink(__config_file)
+
+    runner = CliRunner()
+    assert runner.invoke(config, ["set", "checkvu.version=2026.10"]).exit_code == 0
+    assert runner.invoke(config, ["set", "checkvu.java.path=/opt/jdk-21/bin/java"]).exit_code == 0
+
+    from neoload_cli_lib import config_global
+    assert config_global.get_attr("checkvu.version") == "2026.10"
+    assert isinstance(config_global.get_attr("checkvu.version"), str)
+    assert config_global.get_attr("checkvu.java.path") == "/opt/jdk-21/bin/java"
+
+    assert runner.invoke(config, ["set", "checkvu.version="]).exit_code == 0
+    assert config_global.get_attr("checkvu.version") is None
+
+    config_global.set_attr("checkvu.version", "  2026.3  ")
+    assert config_global.get_non_empty_str("checkvu.version") == "2026.3"
+    config_global.set_attr("checkvu.version", "   ")
+    assert config_global.get_non_empty_str("checkvu.version") is None
+    assert config_global.get_non_empty_str("missing.key", "fallback") == "fallback"
+
+    os.unlink(__config_file)
+
