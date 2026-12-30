@@ -29,13 +29,16 @@ With the CheckVU engine 2026.3.0: `0` on success, `1` on an assertion failure as
 neoload checkvu default.yaml
 neoload checkvu -o out/ --play-think-time default.yaml
 neoload checkvu -j /opt/jdk-21/bin/java default.yaml
+neoload checkvu --version 2026.3 default.yaml
 ```
 
 ## Details
 
 - `PROJECT_FILE` is first validated against the as-code schema, as with [`validate`](validate.md); `-s` overrides the schema.
-- **Engine**: without `-e`, the CLI reuses the cached engine JAR if there is one, without network call; otherwise it downloads the latest engine for your OS and caches it (see [Files and logs](../reference/files-and-logs.md)). The cached engine is reused as long as it exists: if a valid project is refused with `Unrecognized field`, the cached engine is older than the schema; delete the cache folder to download the current one. `-e` takes a local JAR (hotfix, air-gapped machine) or a download URL.
-- **Java**: `-j`, else `$JAVA_HOME/bin/java`, else `java` on the `PATH`. Java 21 is required and checked; other major versions are rejected. Use a JDK, not a JRE: the CLI checks with `jarsigner` that the JAR is signed by Tricentis (`--unsafe-skip-jar-verification` skips the check). The engine runs with `-XX:TieredStopAtLevel=1 -Xms256m -Xmx512m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError -XX:-UseBASE64Intrinsics`, and `JAVA_TOOL_OPTIONS` is emptied for it.
+- **Engine version**: `--version` for one run, else `checkvu.version` in the [configuration](config.md) (kept after `neoload logout`). It takes a release line (`2026.3`: the newest published fix of that line), an exact version (`2026.3.0`) or `latest`. Pin the release line of your load generators; `latest` suits cloud load generators, which follow the current release.
+- **Engine download and cache**: with a version, the CLI reads the list of published engines and downloads the one it resolves to when the cached engine is a different version; an exact version already in the cache runs without network call. If the list cannot be reached, the cached engine runs and the CLI prints an error. With no version configured, the cached engine runs offline with a warning; with an empty cache the command stops and prints the `neoload config set checkvu.version=…` command to run. The cache keeps a single engine ([where](../reference/files-and-logs.md)). If a valid project is refused with `Unrecognized field`, the engine is older than the schema: select a newer version.
+- **Local engine**: `-e` skips the version selection and takes a local JAR (hotfix, air-gapped machine) or a download URL.
+- **Java**: `-j` for one run, else `checkvu.java.path` in the configuration, else `$JAVA_HOME/bin/java`, else `java` on the `PATH`. The engine declares the Java major version it needs (21 for engines that do not declare it); the CLI checks it before running. Use a JDK, not a JRE: the CLI checks with `jarsigner` that the JAR is signed by Tricentis (`--unsafe-skip-jar-verification` skips the check). The engine runs with `-XX:TieredStopAtLevel=1 -Xms256m -Xmx512m -XX:+UseSerialGC -XX:+ExitOnOutOfMemoryError -XX:-UseBASE64Intrinsics`, and `JAVA_TOOL_OPTIONS` is emptied for it.
 - **Output**: `-o` receives `checkvu-result.json` and the `checkvu-content/` request and response dump; without it, nothing is written. Relative paths resolve from the current folder. The dump is not redacted: treat it as confidential.
 - **Work folder**: `-w` holds the engine files and logs ([what is in it](../reference/files-and-logs.md#checkvu-work-folder)); the default temporary folder is deleted at the end unless `--keep-temp-work-dir` is set, and a folder you give is never deleted.
 - **Think times**: not played unless `--play-think-time` is set.

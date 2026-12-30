@@ -17,7 +17,7 @@ The data folder of the CLI is the user data folder of the `neoload-cli` applicat
 | `config.yaml` (data folder) | API URL, token, current test, result and workspace | [`login`](../commands/login.md), commands that set the [current context](../commands/global-options.md#current-context) | [`logout`](../commands/logout.md) |
 | `.neoload_cli.yaml` (current folder) | Same content, for this folder only. When the file exists in the current folder, it is used instead of `config.yaml`. | `login --local-conf` | `logout` |
 | `config-global.yaml` (data folder) | User properties, kept after logout | [`config set`](../commands/config.md) | `config set key=` |
-| `checkvu/` (data folder) | The cached CheckVU engine JAR | [`checkvu`](../commands/checkvu.md), on first use | by hand: delete the folder to download the current engine |
+| `checkvu/` (data folder) | The cached CheckVU engine JAR, a single one at a time | [`checkvu`](../commands/checkvu.md), on first use and when the selected version changes | replaced when another version is selected; delete the folder by hand to free the space |
 
 The token is stored in clear text in `config.yaml` or `.neoload_cli.yaml`: do not commit `.neoload_cli.yaml`, and prefer passing the token from a CI secret.
 
