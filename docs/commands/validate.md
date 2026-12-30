@@ -18,7 +18,7 @@ Check an as-code YAML file against the as-code schema, without running it.
 
 | Code | When |
 |---|---|
-| 0 | `Yaml file is valid.` |
+| 0 | `Yaml file is valid against NeoLoad DSL schema version <version>.` |
 | 1 | The file does not match the schema, or cannot be read. |
 
 ## Examples

@@ -12,7 +12,10 @@ python3 -m venv .venv
 . .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install neoload
 neoload --version
+neoload config set checkvu.version=2026.3
 ```
+
+`checkvu.version` selects the CheckVU engine: set the release line of your load generators (`2026.3` here, or `latest` with cloud load generators). Without it, `neoload checkvu` stops on a machine where no engine has been downloaded yet.
 
 Details: [Install the NeoLoad CLI](https://docs.tricentis.com/neoload-web-2026.3/en-us/content/as_code/install_neoload_cli.htm).
 
@@ -73,7 +76,7 @@ neoload checkvu default.yaml
 Output (abridged):
 
 ```text
-Yaml file is valid.
+Yaml file is valid against NeoLoad DSL schema version 3.1.
 Project my_first_test loaded
 Running
 CheckVU virtual user: browse
