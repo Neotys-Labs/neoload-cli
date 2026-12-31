@@ -12,9 +12,11 @@ __resolver = Resolver(__endpoint, rest_crud.base_endpoint, meta_key)
 @click.argument('command', type=click.Choice(['ls', 'use'], case_sensitive=False), required=False)
 @click.argument("name_or_id", type=str, required=False)
 def cli(command, name_or_id):
-    """
-    ls     # Lists workspaces                                                .
-    use    # Remember the workspace you want to work on                      .
+    """List the NeoLoad Web workspaces, or select the one the next commands use.
+
+    \b
+    - ls: list the workspaces
+    - use: remember the workspace the next commands use
     """
     rest_crud.set_current_command()
     if not command:

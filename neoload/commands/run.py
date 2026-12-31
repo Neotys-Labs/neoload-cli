@@ -10,16 +10,16 @@ from neoload_cli_lib import running_tools, tools, rest_crud, user_data, hooks
 
 @click.command()
 @click.argument("name_or_id", type=str, required=False)
-@click.option("--scenario", help="select scenario")
-@click.option("--name", help="name of test results")
-@click.option("--description", help="description of test results")
+@click.option("--scenario", help="Scenario to run. It is also saved on the test settings")
+@click.option("--name", help="Name of the test result; ${runID} is replaced by the run number")
+@click.option("--description", help="Description of the test result")
 @click.option("--as-code", 'as_code', help="Comma-separated as-code files to use for the test.")
 @click.option("--web-vu", 'web_vu', help="The number of Web Virtual Users to be reserved for the test.")
 @click.option("--sap-vu", 'sap_vu', help="The number of SAP Virtual Users to be reserved for the test.")
 @click.option("--cirix-vu", 'citrix_vu', hidden = True, help="The number of Citrix Virtual Users to be reserved for the test.") # deprecated option
-@click.option("-d", "--detached", is_flag=True, help="Doesn't wait the end of test")
+@click.option("-d", "--detached", is_flag=True, help="Start the test and return without waiting for its end")
 @click.option('--return-0', 'return_0', is_flag=True, default=False,
-              help="return 0 when test is correctly launched, whatever the result of SLA")
+              help="Exit with 0 when the test completes, even if SLAs failed. A test that does not complete still exits with 2")
 @click.option('--external-url', 'external_url', help="URL to an external system, for example the CI job's link")
 @click.option('--external-url-label', 'external_url_label',
               help="Label to describe the external URL, for example the CI name or job ID")
@@ -30,7 +30,7 @@ from neoload_cli_lib import running_tools, tools, rest_crud, user_data, hooks
 
 def cli(name_or_id, scenario, detached, name, description, as_code, web_vu, sap_vu, citrix_vu, return_0, external_url,
         external_url_label, lock, reservation_id, reservation_duration):
-    """run a test"""
+    """Run a test on NeoLoad Web, wait for its end and exit with its verdict."""
     rest_crud.set_current_command()
     if not name_or_id or name_or_id == "cur":
         name_or_id = user_data.get_meta(test_settings.meta_key)

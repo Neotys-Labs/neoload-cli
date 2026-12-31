@@ -50,17 +50,18 @@ gprint = print
 @click.option('--out-file', help="The file path to the resulting output, or none to print to stdout")
 @click.option('--filter',
               help="A filter statement to scope to a timespan and/or specify which reports and elements to use for multi-result analysis. "
-                   "Usage: --filter [timespan|elements|result|include|exclude]=[VALUE]")
+                   "Usage: --filter KEY=VALUE, where KEY is timespan, elements, result, include or exclude; separate filters with a semicolon")
 @click.option('--type', 'report_type',
               type=click.Choice(['single', 'trends'], case_sensitive=False),
               required=False, default="single",
               help="Specify which type of JSON data document to compile (default is 'single')")
 @click.argument("name", type=str, required=False)
 def cli(template, json_in, out_file, filter, report_type, name):
-    """\b
-Generate builtin or custom Jinja reports based on test results data\b
-Example: neoload report --template builtin:transactions-csv "test_result_name_or_id"\b
-See more templates, examples, filters with "neoload report"
+    """Generate built-in or custom Jinja reports from test result data.
+
+    Example: neoload report --template builtin:transactions-csv "test_result_name_or_id"
+
+    Run neoload report without arguments to see the templates, examples and filters.
     """
 
     rest_crud.set_current_command()

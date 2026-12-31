@@ -7,7 +7,7 @@ import logging
 
 @click.command()
 def cli():
-    """get status of NeoLoad cli Settings"""
+    """Show the saved login and the current test, result and workspace."""
     login = user_data.get_user_data(False)
     if login is None:
         print("No settings is stored. Please use \"neoload login\" to start.")

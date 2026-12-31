@@ -21,23 +21,24 @@ __resolver = Resolver(__endpoint, rest_crud.base_endpoint_with_workspace, meta_k
 @click.argument('command', type=click.Choice(['ls', 'create', 'put', 'patch', 'delete', 'use', 'createorpatch'], case_sensitive=False),
                 required=False)
 @click.argument("name", type=str, required=False)
-@click.option('--rename', help="rename test settings")
-@click.option('--description', help="provide a description")
-@click.option('--scenario', help="change the scenario of project")
-@click.option('--zone', 'controller_zone_id', help="controller zone and it default zone for the lg.")
-@click.option('--lgs', 'lg_zone_ids', help="precise how many lg and other zone if needed. by default we use one lg.")
-@click.option('--naming-pattern', 'naming_pattern', help="")
+@click.option('--rename', help="New name of the test settings")
+@click.option('--description', help="Description of the test settings")
+@click.option('--scenario', help="Scenario to run, from the project or the as-code files")
+@click.option('--zone', 'controller_zone_id', help="Zone ID of the controller; also the zone of the load generators when --lgs is a number")
+@click.option('--lgs', 'lg_zone_ids', help="Load generators: a number (in the controller zone) or zone:count pairs, for example zoneA:2,zoneB:1. Default: 1")
+@click.option('--naming-pattern', 'naming_pattern', help="Name of the test results, for example build-${runID}; ${runID} is replaced by the run number")
 @click.option('--file', type=click.File('r'), help="Json file with the data to be sent to the API.")
 def cli(command, name, rename, description, scenario, controller_zone_id, lg_zone_ids, naming_pattern, file):
-    """
-    ls     # Lists test settings                                             .
-    create # Create a new test settings                                      .
-    put    # Update all fields of a test settings                            .
-    patch  # Update only the selected fields of a test settings              .
-    delete # Remove a test settings and all associated test results          .
-    use    # Remember the test settings you want to work on. Example : neoload
-    |        test-settings use MyTest ; neoload test-settings delete         .
-    createorpatch # Create a new test or patch an existing one; useful in CI .
+    """Create, update, select and delete the tests (test settings) of NeoLoad Web.
+
+    \b
+    - ls: list the tests, or show one
+    - create: create a test
+    - createorpatch: create the test, or update it if it exists (for CI)
+    - put: replace all the fields of a test
+    - patch: update only the given fields of a test
+    - use: remember the test the next commands use, for example neoload test-settings use MyTest
+    - delete: delete a test and all its test results
     """
     rest_crud.set_current_command()
     if not command:
