@@ -5,7 +5,7 @@ hide:
 
 # NeoLoad CLI
 
-Load testing as code. Built by an AI agent or by hand, checked in seconds, run at any scale. For developers, DevOps and performance engineers.
+Load testing as code. Built by an AI agent or by hand, checked on your machine, run at any scale. For developers, DevOps and performance engineers.
 
 This site is the **reference** of the NeoLoad command-line interface (CLI) and of the as-code format. To learn how to install the CLI and write, check and run a first test, see the [Quick start](quick-start.md) and the [Guides](guides.md).
 
@@ -21,6 +21,10 @@ neoload run
 ```
 
 <div class="grid cards" markdown>
+
+- **[What's new in NeoLoad 2026.3](whats-new.md)**
+
+    The design release: a fast local check loop, an AI agent that builds the test, the same YAML at any scale.
 
 - **[Quick start](quick-start.md)**
 

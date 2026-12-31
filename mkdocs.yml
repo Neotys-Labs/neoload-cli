@@ -64,6 +64,7 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - What's new: whats-new.md
   - Quick start: quick-start.md
   - Guides: guides.md
   - Commands:
