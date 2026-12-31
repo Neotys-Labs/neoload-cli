@@ -17,7 +17,7 @@ In a hurry? The [Quick start](quick-start.md) chains the main steps on one page,
 
 ## Design with an AI agent
 
-Download the [design workspace](https://files.tricentis.com/index.php/s/S4K1s9b08Nl1ZnG/download), open it in Claude Code or Cursor, and describe your application. The agent reads your sources, or explores and records the running application itself. It writes the YAML, then checks and fixes it with `neoload checkvu` until it passes.
+Download the [design workspace](https://support-hub.tricentis.com/downloads.do?number=DOW0010285), open it in Claude Code or Cursor, and describe your application. The agent reads your sources, or explores and records the running application itself. It writes the YAML, then checks and fixes it with `neoload checkvu` until it passes.
 
 ## Pipeline examples
 

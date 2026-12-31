@@ -22,6 +22,14 @@ def get_attr(name, default=None):
     return __config_global.get(name, default)
 
 
+def get_non_empty_str(name, default=None):
+    value = get_attr(name)
+    if value is None:
+        return default
+    text = str(value).strip()
+    return text or default
+
+
 def set_attr(name: object, value: object) -> object:
     if value is not None:
         __config_global[name] = value

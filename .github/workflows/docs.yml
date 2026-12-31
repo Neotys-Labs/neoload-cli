@@ -77,5 +77,8 @@ jobs:
       - name: Install the CLI of this branch
         run: pip install -e .
 
+      - name: Select the CheckVU engine, as the Quick start does
+        run: neoload config set checkvu.version=2026.3
+
       - name: Validate and replay the documentation examples
         run: python scripts/docs/check_examples.py --checkvu
