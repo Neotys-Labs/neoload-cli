@@ -1,6 +1,6 @@
 # NeoLoad CLI [![Python package](https://github.com/Neotys-Labs/neoload-cli/actions/workflows/python-package.yml/badge.svg?branch=master)](https://github.com/Neotys-Labs/neoload-cli/actions/workflows/python-package.yml)
 
-Load testing as code. Built by an AI agent or by hand, checked in seconds, run at any scale. \
+Load testing as code. Built by an AI agent or by hand, checked on your machine, run at any scale. \
 For developers, DevOps and performance engineers.
 
 | Property | Value |
@@ -15,11 +15,11 @@ For developers, DevOps and performance engineers.
 ## Documentation
 
 - **Learn**: install the CLI, write and check a first as-code test, run it in NeoLoad Web and in your pipeline — [Work with as-code](https://docs.tricentis.com/neoload-web-2026.3/en-us/content/as_code/work_with_as_code.htm) in the NeoLoad Web documentation.
-- **Reference**: every command and its options, exit codes, configuration and environment variables — [docs/](docs/index.md).
+- **Reference**: every command and its options, exit codes, configuration, environment variables and the as-code DSL — [neotys-labs.github.io/neoload-cli](https://neotys-labs.github.io/neoload-cli/).
 
-## What's new in 2026.3
+## What's new in NeoLoad 2026.3
 
-NeoLoad CLI 2026.3 is the design release: write the test as YAML, prove it on your machine with one virtual user (`neoload checkvu`), then run that same file at scale on NeoLoad Web. An AI agent can build the test for you with the [design workspace](https://support-hub.tricentis.com/downloads.do?number=DOW0010285), opened in Claude Code or Cursor.
+Write the test as YAML, prove it on your machine with one virtual user (`neoload checkvu`), then run that same file at scale on NeoLoad Web. An AI agent can build the test for you with the [design workspace](https://support-hub.tricentis.com/downloads.do?number=DOW0010285), opened in your AI coding agent. See [What's new](https://neotys-labs.github.io/neoload-cli/latest/whats-new/).
 
 ## Installation
 
