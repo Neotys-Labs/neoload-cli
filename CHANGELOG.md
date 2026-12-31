@@ -1,6 +1,12 @@
 # Changelog
 
-## [1.3.11](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.11) (2023-01-20)
+The release notes of the NeoLoad CLI are the [GitHub Releases](https://github.com/Neotys-Labs/neoload-cli/releases) of this repository. Releases 1.3.13 to 1.3.16 have none.
+
+## Before 1.4
+
+This changelog was generated from the pull requests and issues of the repository until 1.3.11, then no longer updated. It is kept for the history.
+
+### [1.3.11](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.11) (2023-01-20)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.3.10...1.3.11)
 
@@ -27,7 +33,7 @@
 - Improve documentation and fix example project [\#204](https://github.com/Neotys-Labs/neoload-cli/pull/204) ([guillaumebert](https://github.com/guillaumebert))
 - update README - add link to GitHub Action example [\#202](https://github.com/Neotys-Labs/neoload-cli/pull/202) ([patricealbaret](https://github.com/patricealbaret))
 
-## [1.3.10](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.10) (2022-09-16)
+### [1.3.10](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.10) (2022-09-16)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.3.9...1.3.10)
 
@@ -45,7 +51,7 @@
 - Update Readme and add Github actions pipeline example [\#200](https://github.com/Neotys-Labs/neoload-cli/pull/200) ([guillaumebert](https://github.com/guillaumebert))
 - Improve unit test stability : Add timestamp into test name [\#199](https://github.com/Neotys-Labs/neoload-cli/pull/199) ([guillaumebert](https://github.com/guillaumebert))
 
-## [1.3.9](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.9) (2022-08-02)
+### [1.3.9](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.9) (2022-08-02)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.3.8...1.3.9)
 
@@ -60,7 +66,7 @@
 - remove write option on project file. [\#194](https://github.com/Neotys-Labs/neoload-cli/pull/194) ([stephanemartin](https://github.com/stephanemartin))
 - Doc review [\#192](https://github.com/Neotys-Labs/neoload-cli/pull/192) ([guillaumebert](https://github.com/guillaumebert))
 
-## [1.3.8](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.8) (2022-01-14)
+### [1.3.8](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.8) (2022-01-14)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.3.7...1.3.8)
 
@@ -69,7 +75,7 @@
 - Featuregroup/load 25592 [\#190](https://github.com/Neotys-Labs/neoload-cli/pull/190) ([Hakim-Neotys](https://github.com/Hakim-Neotys))
 - Featuregroup/load 25592 [\#189](https://github.com/Neotys-Labs/neoload-cli/pull/189) ([Hakim-Neotys](https://github.com/Hakim-Neotys))
 
-## [1.3.7](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.7) (2022-01-05)
+### [1.3.7](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.7) (2022-01-05)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.3.6...1.3.7)
 
@@ -77,7 +83,7 @@
 
 - Lock at running/terminated state with quick fix and test coverage + F… [\#187](https://github.com/Neotys-Labs/neoload-cli/pull/187) ([Hakim-Neotys](https://github.com/Hakim-Neotys))
 
-## [1.3.6](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.6) (2021-12-06)
+### [1.3.6](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.6) (2021-12-06)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.3.5...1.3.6)
 
@@ -86,7 +92,7 @@
 - Fix save option for project upload [\#185](https://github.com/Neotys-Labs/neoload-cli/pull/185) ([stephanemartin](https://github.com/stephanemartin))
 - Load 25091 [\#184](https://github.com/Neotys-Labs/neoload-cli/pull/184) ([Hakim-Neotys](https://github.com/Hakim-Neotys))
 
-## [1.3.5](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.5) (2021-07-01)
+### [1.3.5](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.5) (2021-07-01)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.3.4...1.3.5)
 
@@ -98,7 +104,7 @@
 
 - Topic external url [\#177](https://github.com/Neotys-Labs/neoload-cli/pull/177) ([guillaumebert](https://github.com/guillaumebert))
 
-## [1.3.4](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.4) (2021-04-21)
+### [1.3.4](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.4) (2021-04-21)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.3.3...1.3.4)
 
@@ -119,11 +125,11 @@
 - The releases on pypi should occur only on master or on tags contains '.dev' [\#173](https://github.com/Neotys-Labs/neoload-cli/pull/173) ([guillaumebert](https://github.com/guillaumebert))
 - Fix Issue on client docker initialization when client is not installed [\#171](https://github.com/Neotys-Labs/neoload-cli/pull/171) ([stephanemartin](https://github.com/stephanemartin))
 
-## [1.3.3](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.3) (2021-04-15)
+### [1.3.3](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.3) (2021-04-15)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.3.2...1.3.3)
 
-## [1.3.2](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.2) (2021-04-07)
+### [1.3.2](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.2) (2021-04-07)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.3.1...1.3.2)
 
@@ -135,7 +141,7 @@
 
 - Auto-generate CHANGELOG after tag 1.3.1 [\#166](https://github.com/Neotys-Labs/neoload-cli/pull/166) ([github-actions[bot]](https://github.com/apps/github-actions))
 
-## [1.3.1](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.1) (2021-04-06)
+### [1.3.1](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.1) (2021-04-06)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.3.0...1.3.1)
 
@@ -162,7 +168,7 @@
 - Fix validate command from as-code training outcomes [\#144](https://github.com/Neotys-Labs/neoload-cli/pull/144) ([paulsbruce](https://github.com/paulsbruce))
 - Update ls to use internal filtering b/c endpoint not implemented; tes… [\#142](https://github.com/Neotys-Labs/neoload-cli/pull/142) ([paulsbruce](https://github.com/paulsbruce))
 
-## [1.3.0](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.0) (2021-03-18)
+### [1.3.0](https://github.com/Neotys-Labs/neoload-cli/tree/1.3.0) (2021-03-18)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.2.1...1.3.0)
 
@@ -182,7 +188,7 @@
 - Add QA scripts to test the CLI on a real NLW [\#131](https://github.com/Neotys-Labs/neoload-cli/pull/131) ([guillaumebert](https://github.com/guillaumebert))
 - Add manual pipeline for integration tests [\#130](https://github.com/Neotys-Labs/neoload-cli/pull/130) ([guillaumebert](https://github.com/guillaumebert))
 
-## [1.2.1](https://github.com/Neotys-Labs/neoload-cli/tree/1.2.1) (2021-03-01)
+### [1.2.1](https://github.com/Neotys-Labs/neoload-cli/tree/1.2.1) (2021-03-01)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.2.0...1.2.1)
 
@@ -198,7 +204,7 @@
 
 - Set command for report command user agent [\#129](https://github.com/Neotys-Labs/neoload-cli/pull/129) ([guillaumebert](https://github.com/guillaumebert))
 
-## [1.2.0](https://github.com/Neotys-Labs/neoload-cli/tree/1.2.0) (2021-02-18)
+### [1.2.0](https://github.com/Neotys-Labs/neoload-cli/tree/1.2.0) (2021-02-18)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.1.8...1.2.0)
 
@@ -221,7 +227,7 @@
 - Compute version in tools.py to make it available to other commands [\#119](https://github.com/Neotys-Labs/neoload-cli/pull/119) ([guillaumebert](https://github.com/guillaumebert))
 - Fix typo in error message when not logged in. [\#118](https://github.com/Neotys-Labs/neoload-cli/pull/118) ([guillaumebert](https://github.com/guillaumebert))
 
-## [1.1.8](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.8) (2020-12-04)
+### [1.1.8](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.8) (2020-12-04)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.1.7...1.1.8)
 
@@ -229,7 +235,7 @@
 
 - Remove pyparsing dependency [\#113](https://github.com/Neotys-Labs/neoload-cli/pull/113) ([paulsbruce](https://github.com/paulsbruce))
 
-## [1.1.7](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.7) (2020-12-04)
+### [1.1.7](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.7) (2020-12-04)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.1.6...1.1.7)
 
@@ -242,7 +248,7 @@
 - Add 'pyparsing' to setup dependencies, tested/working in Jenkinsfile\_… [\#112](https://github.com/Neotys-Labs/neoload-cli/pull/112) ([paulsbruce](https://github.com/paulsbruce))
 - Add github actions for package and release on pypi [\#108](https://github.com/Neotys-Labs/neoload-cli/pull/108) ([guillaumebert](https://github.com/guillaumebert))
 
-## [1.1.6](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.6) (2020-12-03)
+### [1.1.6](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.6) (2020-12-03)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.1.5...1.1.6)
 
@@ -260,7 +266,7 @@
 
 - Define test requirements in a separate file [\#109](https://github.com/Neotys-Labs/neoload-cli/pull/109) ([guillaumebert](https://github.com/guillaumebert))
 
-## [1.1.5](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.5) (2020-11-10)
+### [1.1.5](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.5) (2020-11-10)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.1.4...1.1.5)
 
@@ -283,7 +289,7 @@
 
 - Add global SLAs \(test\) [\#104](https://github.com/Neotys-Labs/neoload-cli/pull/104) ([ceimard-neo](https://github.com/ceimard-neo))
 
-## [1.1.4](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.4) (2020-09-25)
+### [1.1.4](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.4) (2020-09-25)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.1.3...1.1.4)
 
@@ -302,15 +308,15 @@
 
 - Add AWS CodeBuild example pipeline [\#84](https://github.com/Neotys-Labs/neoload-cli/pull/84) ([paulsbruce](https://github.com/paulsbruce))
 
-## [1.1.3](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.3) (2020-08-19)
+### [1.1.3](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.3) (2020-08-19)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.1.2...1.1.3)
 
-## [1.1.2](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.2) (2020-08-18)
+### [1.1.2](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.2) (2020-08-18)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.1.0...1.1.2)
 
-## [1.1.0](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.0) (2020-08-11)
+### [1.1.0](https://github.com/Neotys-Labs/neoload-cli/tree/1.1.0) (2020-08-11)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.0.1...1.1.0)
 
@@ -338,7 +344,7 @@
 - Miscellaneous improvements [\#86](https://github.com/Neotys-Labs/neoload-cli/pull/86) ([stephanemartin](https://github.com/stephanemartin))
 - Add 'certifi' install prerequisite [\#78](https://github.com/Neotys-Labs/neoload-cli/pull/78) ([paulsbruce](https://github.com/paulsbruce))
 
-## [1.0.1](https://github.com/Neotys-Labs/neoload-cli/tree/1.0.1) (2020-06-25)
+### [1.0.1](https://github.com/Neotys-Labs/neoload-cli/tree/1.0.1) (2020-06-25)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/1.0.0...1.0.1)
 
@@ -354,7 +360,7 @@
 
 - update setup with minimum versions [\#71](https://github.com/Neotys-Labs/neoload-cli/pull/71) ([adamleskis](https://github.com/adamleskis))
 
-## [1.0.0](https://github.com/Neotys-Labs/neoload-cli/tree/1.0.0) (2020-05-14)
+### [1.0.0](https://github.com/Neotys-Labs/neoload-cli/tree/1.0.0) (2020-05-14)
 
 [Full Changelog](https://github.com/Neotys-Labs/neoload-cli/compare/be4a5ffb33d78b882da89705636176737114f389...1.0.0)
 

@@ -31,19 +31,9 @@ The documentation site is built with MkDocs from `docs/` and `mkdocs.yml`. To pr
 
 ## Release process (managed by the Tricentis NeoLoad team)
 
-### Auto-generating the changelog
+### Release notes
 
-Before tagging a release, merged PRs should update `CHANGELOG.md` using the following command:
-
-```
-github_changelog_generator -u Neotys-Labs -p neoload-cli --token $GIT_CHANGELOG_GEN --exclude-tags-regex ".*(dev|rc).*" --add-sections '{"documentation":{"prefix":"**Documentation updates:**","labels":["documentation"]}}'
-```
-
-This utility is a [Ruby-based gem](https://github.com/github-changelog-generator/github-changelog-generator) (also used in CI/Actions) that can be installed with:
-
-```
-gem install github_changelog_generator
-```
+The release notes are the [GitHub Releases](https://github.com/Neotys-Labs/neoload-cli/releases) of the repository, written when the release is published. `CHANGELOG.md` only points to them.
 
 ### Version management on PyPI
 Given that X, Y, Z, and N are integers, versions on PyPI are named as follows: \
