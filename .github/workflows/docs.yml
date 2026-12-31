@@ -1,5 +1,11 @@
 # Build the documentation site (docs/, mkdocs.yml) on pull requests.
-# Broken links and anchors fail the build. The site is not published yet.
+# Broken links and anchors fail the build.
+# Publish it with mike to GitHub Pages (gh-pages branch), one folder per version,
+# only from the public repository Neotys-Labs/neoload-cli:
+# Only releases are documented (no dev version of master):
+#   - release tag X.Y.Z (not .devN)  -> X.Y, alias latest (the site root)
+#   - manual run with a version      -> republish that version (run it from the
+#     tag of the version, e.g. to bring a doc fix or a style change to it)
 # The as-code DSL reference is generated from the schemas of neoload-models:
 # the weekly build and the repository_dispatch event check a schema change
 # without a neoload-cli commit.
@@ -7,6 +13,9 @@
 name: Documentation
 
 on:
+  push:
+    tags:
+      - '*.*.*'
   pull_request:
     branches:
       - master
@@ -19,6 +28,15 @@ on:
       - 'neoload/resources/templates/**'
       - '.github/workflows/docs.yml'
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to (re)publish, e.g. 1.5 (empty: build only)'
+        required: false
+        default: ''
+      latest:
+        description: 'Also point the latest alias (site root) at this version'
+        type: boolean
+        default: false
   schedule:
     - cron: '0 6 * * 1'   # every Monday, 06:00 UTC
   repository_dispatch:
@@ -54,6 +72,8 @@ jobs:
           PYTHONPATH: scripts/docs
 
   examples:
+    # Not on a release tag: the pull request already ran it.
+    if: github.event_name != 'push'
     # The complete as-code projects shown in the documentation (Quick start,
     # project create template): validated, then replayed with CheckVU
     # against their public demo applications. The CheckVU engine is downloaded
@@ -82,3 +102,83 @@ jobs:
 
       - name: Validate and replay the documentation examples
         run: python scripts/docs/check_examples.py --checkvu
+
+  publish:
+    needs: build
+    if: >-
+      github.repository == 'Neotys-Labs/neoload-cli' &&
+      (github.event_name == 'push' ||
+       (github.event_name == 'workflow_dispatch' && inputs.version != ''))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # mike pushes the gh-pages branch
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0   # mike commits on top of gh-pages
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.11'
+
+      - name: Install MkDocs, mike and the CLI of this ref
+        run: |
+          pip install -r requirements-docs.txt
+          pip install -e .
+
+      - name: Select the version to publish
+        id: version
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_LATEST: ${{ inputs.latest }}
+        run: |
+          latest=false
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            version="$INPUT_VERSION"
+            [ "$INPUT_LATEST" = "true" ] && latest=true
+          else
+            if ! echo "$REF_NAME" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+              echo "Tag $REF_NAME is not a release X.Y.Z: nothing to publish."
+              version=""
+            else
+              version="${REF_NAME%.*}"
+              latest=true
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+
+      - name: Generate the as-code DSL reference from the schemas of neoload-models
+        if: steps.version.outputs.version != ''
+        run: python scripts/docs/gen_dsl.py --report-missing
+
+      - name: Publish with mike
+        if: steps.version.outputs.version != ''
+        env:
+          PYTHONPATH: scripts/docs
+          VERSION: ${{ steps.version.outputs.version }}
+          LATEST: ${{ steps.version.outputs.latest }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$LATEST" = "true" ]; then
+            mike deploy --push --update-aliases "$VERSION" latest
+            mike set-default --push latest
+            # mike has no site-wide 404: GitHub Pages serves /neoload-cli/404.html,
+            # copied from the latest version (its links are absolute, from site_url).
+            git worktree add "$RUNNER_TEMP/gh-pages" gh-pages
+            cp "$RUNNER_TEMP/gh-pages/$VERSION/404.html" "$RUNNER_TEMP/gh-pages/404.html"
+            git -C "$RUNNER_TEMP/gh-pages" add 404.html
+            git -C "$RUNNER_TEMP/gh-pages" diff --cached --quiet ||
+              git -C "$RUNNER_TEMP/gh-pages" commit -m "Site-wide 404 page from $VERSION"
+            git -C "$RUNNER_TEMP/gh-pages" push origin gh-pages
+          else
+            mike deploy --push "$VERSION"
+          fi

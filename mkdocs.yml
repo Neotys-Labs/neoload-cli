@@ -1,5 +1,6 @@
 site_name: NeoLoad CLI
 site_description: Reference of the NeoLoad command-line interface and of the as-code DSL.
+site_url: https://neotys-labs.github.io/neoload-cli/
 repo_name: Neotys-Labs/neoload-cli
 repo_url: https://github.com/Neotys-Labs/neoload-cli
 edit_uri: edit/master/docs/
@@ -40,6 +41,10 @@ extra_css:
 
 extra:
   generator: false   # no "Made with Material for MkDocs" in the footer
+  version:
+    provider: mike   # version selector, read from versions.json at the site root
+    default: latest
+    alias: true
 
 validation:
   anchors: warn
