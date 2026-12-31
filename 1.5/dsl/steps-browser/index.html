@@ -1,0 +1,4628 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Reference of the NeoLoad command-line interface and of the as-code DSL.">
+      
+      
+      
+        <link rel="canonical" href="https://neotys-labs.github.io/neoload-cli/1.5/dsl/steps-browser/">
+      
+      
+        <link rel="prev" href="../steps-websocket/">
+      
+      
+        <link rel="next" href="../shared-elements/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/favicon-32x32.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>RealBrowser steps - NeoLoad CLI</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Open Sans";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#realbrowser-steps" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="NeoLoad CLI" class="md-header__button md-logo" aria-label="NeoLoad CLI" data-md-component="logo">
+      
+  <img src="../../assets/neoload-icon.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            NeoLoad CLI
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              RealBrowser steps
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Neotys-Labs/neoload-cli" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Neotys-Labs/neoload-cli
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="NeoLoad CLI" class="md-nav__button md-logo" aria-label="NeoLoad CLI" data-md-component="logo">
+      
+  <img src="../../assets/neoload-icon.png" alt="logo">
+
+    </a>
+    NeoLoad CLI
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Neotys-Labs/neoload-cli" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Neotys-Labs/neoload-cli
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../whats-new/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What's new
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../quick-start/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quick start
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Commands
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Connect
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Connect
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/login/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload login
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/logout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload logout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/status/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/workspaces/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload workspaces
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/zones/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload zones
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Design and check
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Design and check
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/project/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload project
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/validate/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload validate
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/checkvu/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload checkvu
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Run
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Run
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/test-settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload test-settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/run/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload run
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/wait/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload wait
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/fastfail/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload fastfail
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/stop/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload stop
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/logs-url/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload logs-url
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_5" id="__nav_5_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Results
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/test-results/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload test-results
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/report/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload report
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/report-filters/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Report and result filters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_6" id="__nav_5_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Settings
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Settings
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/config/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload config
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/docker/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    neoload docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../commands/global-options/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Global options and chaining
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    As-code DSL
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    As-code DSL
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../servers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Servers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../variables/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Variables
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../user-paths/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User paths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../steps-http/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP steps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../steps-logic/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logic steps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../steps-websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WebSocket steps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RealBrowser steps
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RealBrowser steps
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#browser-capture-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_capture_requests
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_capture_requests">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-capture-requests-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_capture_requests.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-capture-web-vitals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_capture_web_vitals
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_capture_web_vitals">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-capture-web-vitals-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_capture_web_vitals.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-click" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_click
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_click">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-click-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_click.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-close" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_close
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_close">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-close-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_close.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-close-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_close_tab
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_close_tab">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-close-tab-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_close_tab.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-drag-and-drop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_drag_and_drop
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_drag_and_drop">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-drag-and-drop-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_drag_and_drop.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-evaluate-javascript" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_evaluate_javascript
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_evaluate_javascript">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-evaluate-javascript-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_evaluate_javascript.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-handle-dialog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_handle_dialog
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_handle_dialog">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-handle-dialog-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_handle_dialog.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-mouse-over" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_mouse_over
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_mouse_over">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-mouse-over-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_mouse_over.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-navigate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_navigate
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_navigate">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-navigate-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_navigate.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-open" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_open
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_open">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-open-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_open.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-open-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_open_tab
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_open_tab">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-open-tab-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_open_tab.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-press" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_press
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_press">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-press-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_press.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_read
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_read">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-read-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_read.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-scroll" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_scroll
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_scroll">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-scroll-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_scroll.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-select-option" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_select_option
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_select_option">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-select-option-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_select_option.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-switch-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_switch_tab
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_switch_tab">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-switch-tab-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_switch_tab.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-type" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_type
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_type">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-type-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_type.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-upload-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_upload_file
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_upload_file">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-upload-file-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_upload_file.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-wait-selector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_wait_selector
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_wait_selector">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-wait-selector-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_wait_selector.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../shared-elements/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shared elements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../populations-scenarios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Populations and scenarios
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../slas/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SLA profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../project-settings/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project settings
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/exit-codes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Exit codes
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration and environment
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/files-and-logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Files and logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_8" id="__nav_8_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    About
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    About
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about/troubleshooting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../about/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#browser-capture-requests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_capture_requests
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_capture_requests">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-capture-requests-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_capture_requests.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-capture-web-vitals" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_capture_web_vitals
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_capture_web_vitals">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-capture-web-vitals-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_capture_web_vitals.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-click" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_click
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_click">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-click-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_click.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-close" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_close
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_close">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-close-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_close.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-close-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_close_tab
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_close_tab">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-close-tab-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_close_tab.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-drag-and-drop" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_drag_and_drop
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_drag_and_drop">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-drag-and-drop-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_drag_and_drop.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-evaluate-javascript" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_evaluate_javascript
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_evaluate_javascript">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-evaluate-javascript-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_evaluate_javascript.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-handle-dialog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_handle_dialog
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_handle_dialog">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-handle-dialog-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_handle_dialog.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-mouse-over" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_mouse_over
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_mouse_over">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-mouse-over-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_mouse_over.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-navigate" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_navigate
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_navigate">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-navigate-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_navigate.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-open" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_open
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_open">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-open-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_open.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-open-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_open_tab
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_open_tab">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-open-tab-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_open_tab.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-press" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_press
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_press">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-press-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_press.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_read
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_read">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-read-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_read.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-scroll" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_scroll
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_scroll">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-scroll-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_scroll.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-select-option" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_select_option
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_select_option">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-select-option-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_select_option.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-switch-tab" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_switch_tab
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_switch_tab">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-switch-tab-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_switch_tab.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-type" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_type
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_type">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-type-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_type.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-upload-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_upload_file
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_upload_file">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-upload-file-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_upload_file.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#browser-wait-selector" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_wait_selector
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="browser_wait_selector">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#browser-wait-selector-size-assertion" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        browser_wait_selector.size_assertion
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/Neotys-Labs/neoload-cli/edit/master/docs/dsl/steps-browser.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"/></svg>
+    </a>
+  
+  
+
+
+<h1 id="realbrowser-steps">RealBrowser steps<a class="headerlink" href="#realbrowser-steps" title="Permanent link">&para;</a></h1>
+<div class="admonition note">
+<p class="admonition-title">Generated page</p>
+<p>Generated from the as-code schema 3.1 of <a href="https://github.com/Neotys-Labs/neoload-models/blob/v3/schemas">neoload-models</a>.</p>
+</div>
+<p>Browser actions of a RealBrowser user path.</p>
+<h2 id="browser-capture-requests"><code>browser_capture_requests</code><a class="headerlink" href="#browser-capture-requests" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserCaptureRequests. Configure the capture of HTTP requests metrics for analysis purpose. It allows to capture the metrics (duration, TTFB, success...) of the requests sent and responses received between the browser and the server. By default when no regexp/url/resourceType parameter is specified, then all the HTTP request metrics are aggregated in a single group. When a matching criteria is defined (regexp/url/resourceType), the metrics of all HTTP requests matching it are aggregated in a group, and the non-matching one in a different group (for example with regexp (.*).html then requests will be split in two different groups: one for all HTML pages and another one for all other resources). When multiple matching criteria are defined (regexp/url/resourceType), they are applied in order they are defined.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-capture-requests-size-assertion"><code>browser_capture_requests.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-capture-requests-size-assertion"><code>browser_capture_requests.size_assertion</code><a class="headerlink" href="#browser-capture-requests-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-capture-web-vitals"><code>browser_capture_web_vitals</code><a class="headerlink" href="#browser-capture-web-vitals" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserCaptureWebVitals. Captures Core Web Vitals metrics during Virtual User navigation. This helps detect performance issues that affect the user experience. NeoLoad collects the following metrics for each defined URL: Largest Contentful Paint (LCP), Interaction to Next Paint (INP), Cumulative Layout Shift (CLS). If you don't define a URL, NeoLoad aggregates metrics across all visited pages. To collect all metrics, place this action before the first Navigate action. The Virtual User needs to stay a minimum amount of time and perform at least one interaction to ensure Web Vitals were collected for a given page.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-capture-web-vitals-size-assertion"><code>browser_capture_web_vitals.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-capture-web-vitals-size-assertion"><code>browser_capture_web_vitals.size_assertion</code><a class="headerlink" href="#browser-capture-web-vitals-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-click"><code>browser_click</code><a class="headerlink" href="#browser-click" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserClick. Click a selector.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-click-size-assertion"><code>browser_click.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-click-size-assertion"><code>browser_click.size_assertion</code><a class="headerlink" href="#browser-click-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-close"><code>browser_close</code><a class="headerlink" href="#browser-close" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserClose. Close the browser. This action is useful for avoiding stacking browser instances on a single VU. The recommended configurations is : If the OpenBrowser action is at the beginning of the ACTIONS container, put the CloseBrowser action at end of the ACTIONS container.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-close-size-assertion"><code>browser_close.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-close-size-assertion"><code>browser_close.size_assertion</code><a class="headerlink" href="#browser-close-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-close-tab"><code>browser_close_tab</code><a class="headerlink" href="#browser-close-tab" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserCloseTab. Close tab at the given index.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-close-tab-size-assertion"><code>browser_close_tab.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-close-tab-size-assertion"><code>browser_close_tab.size_assertion</code><a class="headerlink" href="#browser-close-tab-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-drag-and-drop"><code>browser_drag_and_drop</code><a class="headerlink" href="#browser-drag-and-drop" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserDragAndDrop. Drag and drop an element onto another element.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-drag-and-drop-size-assertion"><code>browser_drag_and_drop.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-drag-and-drop-size-assertion"><code>browser_drag_and_drop.size_assertion</code><a class="headerlink" href="#browser-drag-and-drop-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-evaluate-javascript"><code>browser_evaluate_javascript</code><a class="headerlink" href="#browser-evaluate-javascript" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserEvaluateJavascript. Executes some arbitrary Javascript code in the current page context.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-evaluate-javascript-size-assertion"><code>browser_evaluate_javascript.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-evaluate-javascript-size-assertion"><code>browser_evaluate_javascript.size_assertion</code><a class="headerlink" href="#browser-evaluate-javascript-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-handle-dialog"><code>browser_handle_dialog</code><a class="headerlink" href="#browser-handle-dialog" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserHandleDialog. Set dialog behavior.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-handle-dialog-size-assertion"><code>browser_handle_dialog.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-handle-dialog-size-assertion"><code>browser_handle_dialog.size_assertion</code><a class="headerlink" href="#browser-handle-dialog-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-mouse-over"><code>browser_mouse_over</code><a class="headerlink" href="#browser-mouse-over" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserMouseOver. Positions the mouse over the specified coordinates or element location. Scrolls the window when that position is out of the current viewport. Both parameters can be set at the same time, in that case the mouse will be positioned at the specified coordinates relative to the located element instead of the page origin.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-mouse-over-size-assertion"><code>browser_mouse_over.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-mouse-over-size-assertion"><code>browser_mouse_over.size_assertion</code><a class="headerlink" href="#browser-mouse-over-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-navigate"><code>browser_navigate</code><a class="headerlink" href="#browser-navigate" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserNavigate. Navigate to an url.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-navigate-size-assertion"><code>browser_navigate.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-navigate-size-assertion"><code>browser_navigate.size_assertion</code><a class="headerlink" href="#browser-navigate-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-open"><code>browser_open</code><a class="headerlink" href="#browser-open" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserOpen. Open a new browser.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-open-size-assertion"><code>browser_open.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-open-size-assertion"><code>browser_open.size_assertion</code><a class="headerlink" href="#browser-open-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-open-tab"><code>browser_open_tab</code><a class="headerlink" href="#browser-open-tab" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserOpenTab. Open a new tab at the rightmost position.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-open-tab-size-assertion"><code>browser_open_tab.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-open-tab-size-assertion"><code>browser_open_tab.size_assertion</code><a class="headerlink" href="#browser-open-tab-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-press"><code>browser_press</code><a class="headerlink" href="#browser-press" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserPress. Press a key on a selector.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-press-size-assertion"><code>browser_press.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-press-size-assertion"><code>browser_press.size_assertion</code><a class="headerlink" href="#browser-press-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-read"><code>browser_read</code><a class="headerlink" href="#browser-read" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserRead. Read the text content of an Element.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-read-size-assertion"><code>browser_read.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-read-size-assertion"><code>browser_read.size_assertion</code><a class="headerlink" href="#browser-read-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-scroll"><code>browser_scroll</code><a class="headerlink" href="#browser-scroll" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserScroll. Scrolls the window to a particular place in the document.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-scroll-size-assertion"><code>browser_scroll.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-scroll-size-assertion"><code>browser_scroll.size_assertion</code><a class="headerlink" href="#browser-scroll-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-select-option"><code>browser_select_option</code><a class="headerlink" href="#browser-select-option" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserSelectOption. Select one or several options of a select element.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-select-option-size-assertion"><code>browser_select_option.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-select-option-size-assertion"><code>browser_select_option.size_assertion</code><a class="headerlink" href="#browser-select-option-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-switch-tab"><code>browser_switch_tab</code><a class="headerlink" href="#browser-switch-tab" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserSwitchTab. Switch tab to the given index.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-switch-tab-size-assertion"><code>browser_switch_tab.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-switch-tab-size-assertion"><code>browser_switch_tab.size_assertion</code><a class="headerlink" href="#browser-switch-tab-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-type"><code>browser_type</code><a class="headerlink" href="#browser-type" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserType. Type some text inside an element.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-type-size-assertion"><code>browser_type.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-type-size-assertion"><code>browser_type.size_assertion</code><a class="headerlink" href="#browser-type-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-upload-file"><code>browser_upload_file</code><a class="headerlink" href="#browser-upload-file" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserUploadFile. Upload files to an input element.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-upload-file-size-assertion"><code>browser_upload_file.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-upload-file-size-assertion"><code>browser_upload_file.size_assertion</code><a class="headerlink" href="#browser-upload-file-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+<h2 id="browser-wait-selector"><code>browser_wait_selector</code><a class="headerlink" href="#browser-wait-selector" title="Permanent link">&para;</a></h2>
+<p>Real Browser action BrowserWaitSelector. Wait for a selector.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>string</td>
+<td>The name of the action. Defaults to the action type, for example <code>BrowserClick</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>string</td>
+<td>The description of the action.</td>
+</tr>
+<tr>
+<td><code>asRequest</code></td>
+<td>boolean</td>
+<td>Consider the executions as requests in the calculation of the statistics and graphs. Default: <code>false</code>.</td>
+</tr>
+<tr>
+<td><code>duration&#95;<wbr>assertion</code></td>
+<td>object (duration assertion)</td>
+<td>A duration assertion checks that a request or custom_action completed within a given duration. The step is considered failed if its execution time is greater than or equal to <code>less_than</code>.</td>
+</tr>
+<tr>
+<td><code>size&#95;<wbr>assertion</code></td>
+<td>object (size assertion)</td>
+<td>Checks the length of the response content, in bytes. See <a href="#browser-wait-selector-size-assertion"><code>browser_wait_selector.size_assertion</code></a>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="browser-wait-selector-size-assertion"><code>browser_wait_selector.size_assertion</code><a class="headerlink" href="#browser-wait-selector-size-assertion" title="Permanent link">&para;</a></h3>
+<p>Checks the length of the response content, in bytes.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>equals</code></td>
+<td>integer</td>
+<td>The response size must be exactly this number of bytes</td>
+</tr>
+<tr>
+<td><code>greater&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly greater than this size, in bytes</td>
+</tr>
+<tr>
+<td><code>less&#95;<wbr>than</code></td>
+<td>integer</td>
+<td>The response size must be strictly lower than this size, in bytes</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../steps-websocket/" class="md-footer__link md-footer__link--prev" aria-label="Previous: WebSocket steps">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                WebSocket steps
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../shared-elements/" class="md-footer__link md-footer__link--next" aria-label="Next: Shared elements">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Shared elements
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.tabs.link", "content.code.copy", "content.action.edit"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"alias": true, "default": "latest", "provider": "mike"}}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
