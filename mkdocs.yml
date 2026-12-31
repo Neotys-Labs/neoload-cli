@@ -70,6 +70,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - What's new: whats-new.md
+  - Release notes: https://github.com/Neotys-Labs/neoload-cli/releases
   - Quick start: quick-start.md
   - Guides: guides.md
   - Commands:
